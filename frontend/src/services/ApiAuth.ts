@@ -20,7 +20,7 @@ type RefreshResponse = {
   access_token: string;
 };
 
-const apiAuth = axios.create({
+export const apiAuth = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
