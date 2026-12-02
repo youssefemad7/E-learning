@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Backend feature modules and their main API flows have been manually tested through Postman. Frontend UI integration now includes responsive navigation, URL-backed course search/filters, API-backed Home/Courses screens, student course learning and reversible progress tracking, instructor course/curriculum management, checkout initiation, and admin user/category/course-review screens. The remaining phase is verification: frontend build/lint, browser testing, full user journeys, and Paymob end-to-end validation.
+> **Project status:** Backend feature modules and their main API flows have been manually tested through Postman. Frontend UI integration now includes responsive navigation, URL-backed course search/filters, API-backed Home/Courses screens, student course learning and reversible progress tracking, instructor course/curriculum management, checkout initiation, and admin user/category/course-review screens. The remaining phase is verification: frontend build/lint, browser testing, full user journeys, and Paymob end-to-end validation. The Home page uses live course/category data; decorative dashboard illustrations are explicitly illustrative rather than live records.
 
 ## Contents
 
@@ -61,7 +61,7 @@ The following backend feature modules have been implemented:
 - The instructor workspace supports course creation/editing/deletion, submit-for-review/unpublish actions, lesson creation/editing/deletion, section renaming, and section/lesson reordering.
 - Admin screens include a read-only user directory, category CRUD, and a course review queue with approve/publish and reject-with-reason actions. User role changes, account suspension, and deletion are not available because the backend currently exposes only GET /user.
 - Checkout starts a backend payment and redirects to the returned Paymob hosted checkout URL. The frontend does not collect or store card details.
-- Role-protected routes and responsive role-specific navigation are in place. Unfinished prototype routes for calendars, referrals, meetings, and membership pricing now redirect to the course catalog; their source components remain in the repository for possible future work.
+- Role-protected routes and responsive role-specific navigation are in place. Legacy Search/CoursesPage, static Blog pages, calendar, meeting, and membership prototypes are archived under `frontend/src/not-used`; their old routes redirect to the course catalog. The Home page's feature copy now describes implemented course, curriculum, and progress workflows rather than unsupported live-class, quiz, attendance, or analytics features.
 
 ## Product Rules and Technical Decisions
 
