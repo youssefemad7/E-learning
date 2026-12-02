@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
 import { useCourses } from "../features/Courses/useCourses";
@@ -11,6 +12,7 @@ import { useUnpublishCourse } from "../features/Courses/useUnpublishCourse";
 import { useCourseLessons } from "../features/Lessons/useCourseLessons";
 import { useCreateLesson } from "../features/Lessons/useCreateLesson";
 import { useDeleteLesson } from "../features/Lessons/useDeleteLesson";
+import { useUpdateLesson } from "../features/Lessons/useUpdateLesson";
 import type { CreateCoursePayload, CourseLevel } from "../services/ApiCourses";
 
 type CategoryNode = { _id: string; name: string; children?: CategoryNode[] };
@@ -31,6 +33,7 @@ export default function InstructorDashboardPage() {
   const { data: curriculum } = useCourseLessons(selectedCourseId);
   const { create: createLesson, isPending: creatingLesson } = useCreateLesson();
   const { deleteLesson } = useDeleteLesson();
+  const { update: updateLesson } = useUpdateLesson();
 
   const [courseForm, setCourseForm] = useState({ title: "", description: "", thumbnail: "", price: "0", level: "beginner" as CourseLevel, category: "", requirements: "", learningOutcomes: "" });
   const [lessonForm, setLessonForm] = useState({ title: "", description: "", videoUrl: "", duration: "10", section: "Getting started", isPreview: false });
@@ -39,7 +42,7 @@ export default function InstructorDashboardPage() {
     if (!selectedCourseId && courses.length) setSelectedCourseId(courses[0]._id);
   }, [courses, selectedCourseId]);
 
-  const handleCreateCourse = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateCourse = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const payload: CreateCoursePayload = {
       title: courseForm.title.trim(),
@@ -113,7 +116,7 @@ export default function InstructorDashboardPage() {
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={lessonForm.isPreview} onChange={(e) => setLessonForm({ ...lessonForm, isPreview: e.target.checked })} /> Allow free preview</label>
                   <button disabled={!selectedCourseId || creatingLesson} className="w-full rounded-lg bg-[#49BBBD] text-white py-3 font-semibold disabled:opacity-50">{creatingLesson ? "Adding..." : "Add lesson"}</button>
                 </form>
-                {curriculum?.sections.map((section) => <div key={section.name} className="mb-4"><h3 className="font-semibold mb-2">{section.name}</h3>{section.lessons.map((lesson) => <div key={lesson.id} className="flex justify-between items-center gap-3 py-2 border-t border-border text-sm"><span>{lesson.title}</span><button onClick={() => { if (window.confirm("Delete this lesson?")) deleteLesson({ courseId: selectedCourseId, lessonId: lesson.id }); }} className="text-xs text-red-600">Delete</button></div>)}</div>)}
+                {curriculum?.sections.map((section) => <div key={section.name} className="mb-4"><h3 className="font-semibold mb-2">{section.name}</h3>{section.lessons.map((lesson) => <div key={lesson.id} className="flex justify-between items-center gap-3 py-2 border-t border-border text-sm"><span>{lesson.title}</span><div className="flex gap-3"><button onClick={() => { const title = window.prompt("Update lesson title", lesson.title); if (title?.trim()) updateLesson({ courseId: selectedCourseId, lessonId: lesson.id, payload: { title: title.trim() } }); }} className="text-xs text-[#159b9d]">Edit</button><button onClick={() => { if (window.confirm("Delete this lesson?")) deleteLesson({ courseId: selectedCourseId, lessonId: lesson.id }); }} className="text-xs text-red-600">Delete</button></div></div>)}</div>)}
               </div>
             </section>
           </div>
