@@ -38,7 +38,6 @@ const App = () => {
         <Routes>
           <Route path="/" element={user ? <Navigate to="/home" replace /> : <Login />} />
           <Route path="/register" element={user ? <Navigate to="/home" replace /> : <Register />} />
-          <Route path="/home" element={<Home />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blogdetail" element={<BlogDetail />} />
           <Route path="/membership" element={<MemberShip />} />
@@ -46,6 +45,7 @@ const App = () => {
           <Route path="/coursespage" element={<Navigate to="/courses" replace />} />
 
           <Route element={<ProtectedRoute user={user} />}>
+            <Route path="/home" element={<Home />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:slug" element={<CourseDetailPage />} />
             <Route element={<RoleRoute user={user} allowedRoles={["student"]} />}>
