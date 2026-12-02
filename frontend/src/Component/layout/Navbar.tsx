@@ -3,11 +3,13 @@ import { useLocation, Link } from "react-router-dom";
 import { faSquare } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useLogout } from "../../features/Auth/useLogout";
+import { useRestoreSession } from "../../features/Auth/useRestoreSession";
 
 export default function Component() {
   const location = useLocation();
   const [open, setOpen] = React.useState(false);
   const { logoutUser, isLoggingOut } = useLogout();
+  const { user } = useRestoreSession();
 
   return (
     <nav
