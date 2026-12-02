@@ -1,92 +1,58 @@
-import { MessageSquare, Users, Lightbulb, Check } from "lucide-react";
+import { BookOpen, Check, Users, Lightbulb, ListChecks } from "lucide-react";
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-const classroomFeatures = [
-  "Real-time video conferencing with up to 100 participants",
-  "Interactive whiteboard and screen sharing",
-  "Breakout rooms for group activities",
-  "Live Q&A and polling tools",
+const curriculumItems = [
+  { section: "Section 1 · Getting started", lessons: ["Welcome to the course", "Course overview"] },
+  { section: "Section 2 · Core concepts", lessons: ["First key concept", "Practice and review"] },
 ];
 
-const progressItems = [
-  {
-    label: "Quiz Progress",
-    value: 85,
-    color: "bg-[#23BDEE]",
-    textColor: "text-[#23BDEE]",
-  },
-  {
-    label: "Assignment",
-    value: 60,
-    color: "bg-[#F48C06]",
-    textColor: "text-[#F48C06]",
-  },
-  {
-    label: "Test Score",
-    value: 92,
-    color: "bg-[#2BD17E]",
-    textColor: "text-[#2BD17E]",
-  },
-];
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-/** Feature 1 – Classroom Interface mockup */
-function ClassroomMockup() {
+function CurriculumMockup() {
   return (
-    <div className="relative">
-      <div className="bg-white rounded-2xl shadow-xl p-4">
-        <div className="bg-[#2F327D] rounded-xl p-4">
-          {/* Video grid */}
-          <div className="grid grid-cols-3 gap-2 mb-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-video bg-gradient-to-br from-[#3a3d7d] to-[#4a4d8d] rounded-lg flex items-center justify-center"
-              >
-                <div className="w-8 h-8 bg-[#00CBB8] rounded-full" />
-              </div>
-            ))}
-          </div>
-          {/* Controls */}
-          <div className="flex justify-center gap-4">
-            <div className="w-10 h-10 bg-red-500 rounded-full" />
-            <div className="w-10 h-10 bg-[#2BD17E] rounded-full" />
-            <div className="w-10 h-10 bg-[#23BDEE] rounded-full" />
-          </div>
+    <div className="rounded-2xl bg-white p-5 shadow-xl">
+      <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#2F327D] p-4 text-white">
+        <BookOpen className="h-8 w-8 text-[#00CBB8]" />
+        <div>
+          <p className="font-semibold">Course curriculum</p>
+          <p className="text-xs text-white/70">Illustrative preview</p>
         </div>
       </div>
-
-      {/* Floating badge */}
-      <div className="absolute -bottom-4 -right-4 bg-white rounded-xl shadow-lg p-4 flex items-center gap-3">
-        <div className="w-10 h-10 bg-[#00CBB8] rounded-full flex items-center justify-center shrink-0">
-          <MessageSquare className="w-5 h-5 text-white" />
-        </div>
-        <div>
-          <p className="text-sm font-semibold text-[#2F327D]">Live Chat</p>
-          <p className="text-xs text-[#696984]">Active now</p>
-        </div>
+      <div className="space-y-4">
+        {curriculumItems.map((section) => (
+          <div key={section.section} className="rounded-xl border border-gray-100 p-4">
+            <p className="mb-3 text-sm font-semibold text-[#2F327D]">{section.section}</p>
+            <div className="space-y-2">
+              {section.lessons.map((lesson, index) => (
+                <div key={lesson} className="flex items-center gap-3 rounded-lg bg-[#F7F8FC] px-3 py-2.5">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-[#00CBB8]/15 text-xs font-semibold text-[#159b9d]">{index + 1}</span>
+                  <span className="text-sm text-[#696984]">{lesson}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-/** Feature 1 – text side */
-function ClassroomContent() {
+function CurriculumContent() {
+  const items = [
+    "Browse published courses and view their curriculum",
+    "Organize lessons into named sections",
+    "Allow selected lessons to be previewed",
+    "Keep course content organized as it grows",
+  ];
   return (
     <div>
-      <h3 className="text-2xl md:text-3xl font-bold text-[#2F327D] mb-6">
-        A <span className="text-[#00CBB8]">user interface</span> designed for
-        the classroom
+      <h3 className="mb-6 text-2xl font-bold text-[#2F327D] md:text-3xl">
+        A <span className="text-[#00CBB8]">structured curriculum</span> for focused learning
       </h3>
       <ul className="space-y-4">
-        {classroomFeatures.map((feature, i) => (
-          <li key={i} className="flex items-start gap-3">
-            <div className="w-6 h-6 bg-[#2BD17E]/20 rounded-full flex items-center justify-center shrink-0 mt-0.5">
-              <Check className="w-4 h-4 text-[#2BD17E]" />
-            </div>
-            <span className="text-[#696984]">{feature}</span>
+        {items.map((item) => (
+          <li key={item} className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2BD17E]/20">
+              <Check className="h-4 w-4 text-[#2BD17E]" />
+            </span>
+            <span className="text-[#696984]">{item}</span>
           </li>
         ))}
       </ul>
@@ -94,157 +60,108 @@ function ClassroomContent() {
   );
 }
 
-/** Feature 2 – Tools illustration */
-function ToolsIllustration() {
+function InstructorToolsIllustration() {
   return (
-    <div className="relative">
-      <div className="bg-gradient-to-br from-[#E8F5FC] to-[#FFF5E8] rounded-2xl p-8 aspect-square flex items-center justify-center">
-        <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
-          <div className="bg-white rounded-xl p-4 shadow-md">
-            <div className="w-full h-20 bg-[#23BDEE]/20 rounded-lg mb-2" />
-            <div className="h-2 bg-[#2F327D]/20 rounded w-3/4" />
+    <div className="relative flex aspect-square items-center justify-center rounded-2xl bg-gradient-to-br from-[#E8F5FC] to-[#FFF5E8] p-8">
+      <div className="grid w-full max-w-xs grid-cols-2 gap-4">
+        {["Course details", "Sections", "Lessons", "Review status"].map((label, index) => (
+          <div key={label} className="rounded-xl bg-white p-4 shadow-md">
+            <span className="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-[#49BBBD]/15 text-sm font-bold text-[#159b9d]">{index + 1}</span>
+            <p className="text-sm font-semibold text-[#2F327D]">{label}</p>
           </div>
-          <div className="bg-white rounded-xl p-4 shadow-md">
-            <div className="w-full h-20 bg-[#F48C06]/20 rounded-lg mb-2" />
-            <div className="h-2 bg-[#2F327D]/20 rounded w-2/3" />
-          </div>
-          <div className="bg-white rounded-xl p-4 shadow-md col-span-2">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-[#00CBB8] rounded-full shrink-0" />
-              <div className="flex-1">
-                <div className="h-2 bg-[#2F327D]/20 rounded w-full mb-2" />
-                <div className="h-2 bg-[#2F327D]/10 rounded w-2/3" />
-              </div>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
-
-      {/* Floating quiz card */}
-      <div className="absolute top-4 right-4 bg-white rounded-xl shadow-lg p-3">
-        <p className="text-xs font-semibold text-[#2F327D]">
-          True or false? This play
-        </p>
-        <p className="text-xs text-[#696984]">takes place in Italy</p>
-        <div className="flex gap-2 mt-2">
-          <span className="bg-[#2BD17E]/20 text-[#2BD17E] text-xs px-2 py-1 rounded">
-            True
-          </span>
-          <span className="bg-red-100 text-red-500 text-xs px-2 py-1 rounded">
-            False
-          </span>
-        </div>
+      <div className="absolute bottom-4 right-4 rounded-xl bg-white px-4 py-3 text-xs font-semibold text-[#159b9d] shadow-lg">
+        Illustrative instructor workspace
       </div>
     </div>
   );
 }
 
-/** Feature 2 – text side */
-function ToolsContent() {
+function InstructorToolsContent() {
   return (
     <div>
-      <h3 className="text-2xl md:text-3xl font-bold text-[#2F327D] mb-6">
-        <span className="text-[#00CBB8]">Tools</span> For Teachers And Learners
+      <h3 className="mb-6 text-2xl font-bold text-[#2F327D] md:text-3xl">
+        <span className="text-[#00CBB8]">Tools</span> for instructors
       </h3>
-      <p className="text-[#696984] mb-6 leading-relaxed">
-        Class has a dynamic set of teaching tools built to be deployed and used
-        during class. Teachers can handout assignments in real-time for students
-        to complete and submit.
+      <p className="mb-6 leading-relaxed text-[#696984]">
+        Create course drafts, update course details, add lessons, organize sections, and submit completed courses for administrator review.
       </p>
       <div className="grid grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <Users className="w-8 h-8 text-[#23BDEE] mb-2" />
-          <p className="font-semibold text-[#2F327D]">Class Management</p>
+        <div className="rounded-xl bg-white p-4 shadow-sm">
+          <Users className="mb-2 h-8 w-8 text-[#23BDEE]" />
+          <p className="font-semibold text-[#2F327D]">Course management</p>
         </div>
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <Lightbulb className="w-8 h-8 text-[#F48C06] mb-2" />
-          <p className="font-semibold text-[#2F327D]">Smart Content</p>
+        <div className="rounded-xl bg-white p-4 shadow-sm">
+          <Lightbulb className="mb-2 h-8 w-8 text-[#F48C06]" />
+          <p className="font-semibold text-[#2F327D]">Curriculum tools</p>
         </div>
       </div>
     </div>
   );
 }
 
-/** Feature 3 – Progress bar illustration */
-function AssessmentsIllustration() {
+function ProgressIllustration() {
   return (
-    <div className="relative">
-      <div className="bg-gradient-to-br from-[#FFF5E8] to-[#E8FCF0] rounded-2xl p-8 flex items-center justify-center min-h-[220px]">
-        <div className="w-full max-w-md space-y-5">
-          {progressItems.map(({ label, value, color, textColor }) => (
-            <div key={label}>
-              <div className="flex justify-between mb-1">
-                <span className="text-sm text-[#2F327D]">{label}</span>
-                <span className={`text-sm font-medium ${textColor}`}>
-                  {value}%
-                </span>
-              </div>
-              <div className="h-3 bg-white rounded-full overflow-hidden">
-                <div
-                  className={`h-full ${color} rounded-full transition-all duration-700`}
-                  style={{ width: `${value}%` }}
-                />
-              </div>
+    <div className="flex min-h-[220px] items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFF5E8] to-[#E8FCF0] p-8">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <p className="font-semibold text-[#2F327D]">Your course progress</p>
+          <ListChecks className="h-5 w-5 text-[#159b9d]" />
+        </div>
+        <div className="mb-4 h-2 overflow-hidden rounded-full bg-gray-100">
+          <div className="h-full w-2/3 rounded-full bg-[#49BBBD]" />
+        </div>
+        <div className="space-y-3">
+          {["Introduction", "Core concepts", "Final lesson"].map((lesson, index) => (
+            <div key={lesson} className="flex items-center gap-3 text-sm">
+              <span className={`grid h-6 w-6 place-items-center rounded-full ${index < 2 ? "bg-[#2BD17E]/15 text-[#159b9d]" : "bg-gray-100 text-gray-400"}`}>
+                {index < 2 ? <Check className="h-4 w-4" /> : index + 1}
+              </span>
+              <span className="text-[#696984]">{lesson}</span>
             </div>
           ))}
         </div>
+        <p className="mt-4 text-right text-xs text-gray-400">Illustrative progress preview</p>
       </div>
     </div>
   );
 }
 
-/** Feature 3 – text side */
-function AssessmentsContent() {
+function ProgressContent() {
   return (
     <div>
-      <h3 className="text-2xl md:text-3xl font-bold text-[#2F327D] mb-6">
-        <span className="text-[#00CBB8]">Assessments,</span> Quizzes, Tests
+      <h3 className="mb-6 text-2xl font-bold text-[#2F327D] md:text-3xl">
+        <span className="text-[#00CBB8]">Track</span> your learning progress
       </h3>
-      <p className="text-[#696984] leading-relaxed">
-        Easily launch live assignments, quizzes, and tests. Student results are
-        automatically entered in the online gradebook. Easily track student
-        performance with our comprehensive analytics dashboard.
+      <p className="leading-relaxed text-[#696984]">
+        Students can mark lessons as complete, revisit lessons, and update their progress as they move through an enrolled course. Completion is saved to their account.
       </p>
     </div>
   );
 }
-
-// ─── Main Export ──────────────────────────────────────────────────────────────
 
 export function Features() {
   return (
     <section className="bg-[#F7F8FC] py-16 lg:py-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#2F327D]">
-            Our Features
-          </h2>
-          <p className="text-[#696984] mt-4 max-w-2xl mx-auto">
-            These professional and amazing features will make learning easier
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-16 text-center">
+          <h2 className="text-3xl font-bold text-[#2F327D] md:text-4xl">Platform features</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-[#696984]">
+            A practical set of tools built around the learning workflows currently available on TOTC.
           </p>
         </div>
-
-        {/* Feature 1 */}
-        <div className="grid lg:grid-cols-2 gap-12 items-center mb-20">
-          <ClassroomMockup />
-          <ClassroomContent />
+        <div className="mb-20 grid items-center gap-12 lg:grid-cols-2">
+          <CurriculumMockup />
+          <CurriculumContent />
         </div>
-
-        {/* Feature 2 */}
-        <div className="grid lg:grid-cols-2 gap-12 items-center mb-20">
-          <div className="order-2 lg:order-1">
-            <ToolsContent />
-          </div>
-          <div className="order-1 lg:order-2">
-            <ToolsIllustration />
-          </div>
+        <div className="mb-20 grid items-center gap-12 lg:grid-cols-2">
+          <div className="order-2 lg:order-1"><InstructorToolsContent /></div>
+          <div className="order-1 lg:order-2"><InstructorToolsIllustration /></div>
         </div>
-
-        {/* Feature 3 */}
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <AssessmentsIllustration />
-          <AssessmentsContent />
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <ProgressIllustration />
+          <ProgressContent />
         </div>
       </div>
     </section>
