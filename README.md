@@ -54,6 +54,7 @@ The following backend feature modules have been implemented:
 - Login and registration are connected to the backend.
 - Authentication uses React Query, an in-memory access token, an HTTP-only refresh-token cookie, automatic refresh handling, and logout.
 - React Query is configured at the application root.
+- Feature API services and React Query hooks are implemented for Authentication, Categories, Courses, Lessons, Enrollments, Payments, and Learning Progress. These provide the frontend data/mutation layer; they do not mean the corresponding page UI has already been connected.
 - Course listing, course details, checkout, course viewing, and other screens have UI implementations, but most of their data and actions are still static or mock data.
 - The remaining feature screens have not yet been integrated with backend APIs.
 
@@ -211,7 +212,7 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The next phase is to connect the existing frontend screens to the completed backend. Work should proceed feature by feature, preserving the existing UI where it makes sense and replacing mock data/actions with real API calls.
+The feature API services and React Query hooks are now in place for the main backend modules. The next phase is UI integration: connect existing screens to those hooks, preserve the current designs where practical, and replace mock data/actions with real API calls. This integration work is not yet complete.
 
 1. **Frontend integration foundation**
    - Run and inspect the current frontend build/lint checks.
