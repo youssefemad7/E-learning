@@ -10,12 +10,12 @@ function flattenCategories(nodes: CategoryNode[]): CategoryNode[] {
 
 export function Courses() {
   const [activeCategory, setActiveCategory] = useState("all");
-  const { data: courses = [], isPending, isError } = useCourses({ coursePerPage: 6 });
+  const { data: courses = [], isPending, isError } = useCourses({
+    coursePerPage: 6,
+    ...(activeCategory !== "all" ? { category: activeCategory } : {}),
+  });
   const { data: categoryTree = [] } = useCategoryTree();
   const categories = useMemo(() => flattenCategories(categoryTree as CategoryNode[]), [categoryTree]);
-  const visibleCourses = activeCategory === "all"
-    ? courses
-    : courses.filter((course) => course.category === activeCategory);
 
   return (
     <section className="bg-[#F7F8FC] py-16 lg:py-24">
@@ -38,11 +38,11 @@ export function Courses() {
           <p className="py-12 text-center text-[#696984]">Loading courses...</p>
         ) : isError ? (
           <p role="alert" className="py-12 text-center text-red-600">Courses are temporarily unavailable. Please try again later.</p>
-        ) : visibleCourses.length === 0 ? (
+        ) : courses.length === 0 ? (
           <p className="py-12 text-center text-[#696984]">No published courses are available in this category yet.</p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCourses.map((course) => (
+            {courses.map((course) => (
               <Link key={course._id} to={`/courses/${course.slug}`} className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                 <div className="flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-[#23BDEE] to-[#2F327D]">
                   {course.thumbnail ? <img src={course.thumbnail} alt={course.title} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105" /> : <span className="text-lg font-semibold text-white">Course preview</span>}
