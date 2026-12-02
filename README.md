@@ -54,9 +54,14 @@ The following backend feature modules have been implemented:
 - Login and registration are connected to the backend.
 - Authentication uses React Query, an in-memory access token, an HTTP-only refresh-token cookie, automatic refresh handling, and logout.
 - React Query is configured at the application root.
-- Feature API services and React Query hooks are implemented for Authentication, Categories, Courses, Lessons, Enrollments, Payments, and Learning Progress. These provide the frontend data/mutation layer; they do not mean the corresponding page UI has already been connected.
-- Course listing, course details, checkout, course viewing, and other screens have UI implementations, but most of their data and actions are still static or mock data.
-- The remaining feature screens have not yet been integrated with backend APIs.
+- Feature API services and React Query hooks are implemented for Authentication, Categories, Courses, Lessons, Enrollments, Payments, and Learning Progress.
+- Course discovery uses live course/category APIs, including text search and category/level filters.
+- Course details and curriculum use live API data. Students can enroll in free courses or continue to checkout for paid courses.
+- The student learning page loads lesson data and course progress, supports lesson navigation, and persists completion updates.
+- The instructor workspace supports course creation, detail editing, deletion, submit-for-review/unpublish actions, and lesson creation/editing/deletion.
+- The admin course review page lists pending submissions and supports approve/publish and reject-with-reason actions.
+- Checkout starts a backend payment and redirects to the returned Paymob hosted checkout URL. The frontend does not collect or store card details.
+- Role-protected routes and role-specific navigation are in place. Broader admin user/category management screens remain future work.
 
 ## Product Rules and Technical Decisions
 
@@ -196,11 +201,13 @@ Protected operations enforce authentication, roles, and resource ownership. Exac
 
 ### Deferred / Not yet completed
 
-- Feature-level automated backend unit tests (.spec.ts).
-- Automated backend E2E tests (.e2e-spec.ts).
-- Frontend feature integration and systematic browser testing.
+- Frontend production build and TypeScript verification (`npm run build`) have not yet been run after the UI integration changes.
+- Frontend lint verification (`npm run lint`) has not yet been run after the UI integration changes.
+- Systematic browser testing of the integrated screens, responsive layouts, and route protection.
 - Full browser-based user journeys across student, instructor, and administrator roles.
-- A successful end-to-end Paymob checkout and real provider callback verification. The code contains the integration/verification flow, but external provider checkout has not yet been validated successfully. A local/mock payment path may be added to test the paid-course journey without depending on live merchant onboarding.
+- A successful end-to-end Paymob checkout and real provider callback verification. The frontend now redirects to the hosted checkout URL returned by the backend, but the external provider flow still needs a successful real test. A backend-controlled mock payment adapter may be added if the provider remains unavailable.
+- The broader Admin Dashboard for user and category management; the current admin UI covers course review only.
+- Feature-level automated backend unit tests (.spec.ts) and backend E2E tests (.e2e-spec.ts) remain deferred.
 
 ### Known items to recheck
 
@@ -239,6 +246,7 @@ The main frontend UI integration has been implemented against the existing API s
    - Review authorization, error handling, data exposure, environment configuration, and user experience.
    - Re-run relevant Postman regression checks and update this README with the exact tested status.
    - Reconsider a small set of automated tests for critical flows.
+
 ## Available Scripts
 
 Run commands from the relevant backend/ or frontend/ directory.
