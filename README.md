@@ -115,7 +115,8 @@ These decisions are intentional and should be preserved during future developmen
     │   └── src/
     │       ├── Component/
     │       ├── features/
-    │       ├── Pages/
+    │       ├── Pages/       # Active routed pages
+    │       ├── not-used/    # Archived prototypes and pages without backend support
     │       ├── services/
     │       ├── App.tsx
     │       └── main.tsx
