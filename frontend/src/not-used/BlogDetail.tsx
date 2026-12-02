@@ -1,7 +1,7 @@
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
-import { BlogDetails } from "../Component/blogdetails/BlogDetails";
-import { RelatedBlog } from "../Component/blogdetails/related-blog";
+import { BlogDetails } from "./blogdetails/BlogDetails";
+import { RelatedBlog } from "./blogdetails/related-blog";
 
 const BlogDetail = () => {
   return (

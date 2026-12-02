@@ -9,7 +9,6 @@ import { Features } from "../Component/landing/features";
 import { ClassManagement } from "../Component/landing/class-management";
 import { Courses } from "../Component/landing/courses";
 import { Testimonials } from "../Component/landing/testimonials";
-import { Blog } from "../Component/landing/blog";
 
 const Home = () => {
   return (
@@ -46,8 +45,6 @@ const Home = () => {
         {/* not with me */}
         {/*  i will build it with my self  */}
 
-        {/* 10. Blog */}
-        <Blog />
       </main>
 
       <Footer />

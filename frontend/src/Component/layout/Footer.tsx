@@ -18,7 +18,6 @@ export default function Footer() {
       <nav aria-label="Footer navigation" className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-[#B2B3CF]">
         <Link to="/home" className="hover:text-white">Home</Link>
         <Link to="/courses" className="hover:text-white">Courses</Link>
-        <Link to="/blog" className="hover:text-white">Blog</Link>
       </nav>
       <p className="mt-6 text-center text-xs text-[#B2B3CF]">© {new Date().getFullYear()} TOTC. All rights reserved.</p>
     </footer>

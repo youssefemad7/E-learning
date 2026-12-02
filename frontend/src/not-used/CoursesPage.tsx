@@ -1,10 +1,10 @@
 import { useState, useMemo } from "react";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
-import { CoursesHero } from "../Component/CoursesPage/Courseshero";
-import { CoursesToolbar } from "../Component/CoursesPage/Coursestoolbar";
-import { CourseGrid } from "../Component/CoursesPage/Coursegrid";
-import { Pagination } from "../Component/CoursesPage/Pagination";
+import { CoursesHero } from "./CoursesPage/Courseshero";
+import { CoursesToolbar } from "./CoursesPage/Coursestoolbar";
+import { CourseGrid } from "./CoursesPage/Coursegrid";
+import { Pagination } from "./CoursesPage/Pagination";
 
 // ─── Static Data ──────────────────────────────────────────────────────────────
 

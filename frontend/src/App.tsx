@@ -5,7 +5,6 @@ import ProtectedRoute from "./Component/auth/ProtectedRoute";
 
 import Home from "./Pages/Home";
 import Courses from "./Pages/Courses";
-import Blog from "./Pages/Blog";
 import CheckoutPage from "./Pages/CheckoutPage";
 import CourseDetailPage from "./Pages/CourseDetailPage";
 import CourseViewPage from "./Pages/CourseViewPage";
@@ -15,7 +14,6 @@ import AdminUsersPage from "./Pages/AdminUsersPage";
 import AdminCategoriesPage from "./Pages/AdminCategoriesPage";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
-import BlogDetail from "./Pages/BlogDetail";
 
 type Role = "student" | "instructor" | "admin";
 function RoleRoute({ user, allowedRoles }: { user: { role: Role } | null; allowedRoles: Role[] }) {
@@ -33,8 +31,8 @@ const App = () => {
         <Routes>
           <Route path="/" element={user ? <Navigate to="/home" replace /> : <Login />} />
           <Route path="/register" element={user ? <Navigate to="/home" replace /> : <Register />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blogdetail" element={<BlogDetail />} />
+          <Route path="/blog" element={<Navigate to="/courses" replace />} />
+          <Route path="/blogdetail" element={<Navigate to="/courses" replace />} />
           <Route path="/membership" element={<Navigate to="/courses" replace />} />
           <Route path="/search" element={<Navigate to="/courses" replace />} />
           <Route path="/coursespage" element={<Navigate to="/courses" replace />} />
