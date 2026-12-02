@@ -48,7 +48,6 @@ export default function Component() {
       <div className="hidden xl:flex xl:flex-1 xl:items-center xl:justify-center xl:gap-6 2xl:gap-8">
         <Link to="/home" className={linkClass("/home")}>Home</Link>
         <Link to="/courses" className={linkClass("/courses")}>Courses</Link>
-        <Link to="/blog" className={linkClass("/blog")}>Blog</Link>
         {user?.role === "instructor" && (
           <Link to="/instructor" className={linkClass("/instructor")}>Instructor Dashboard</Link>
         )}
