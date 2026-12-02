@@ -1,30 +1,33 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
 import { useCourse } from "../features/Courses/useCourse";
 import { useCourseLessons } from "../features/Lessons/useCourseLessons";
 import { useLesson } from "../features/Lessons/useLesson";
 import { useCourseProgress } from "../features/Progress/useCourseProgress";
+import { useCheckEnrollment } from "../features/enrollments/useCheckEnrollment";
 import { useUpdateLessonProgress } from "../features/Progress/useUpdateLessonProgress";
 
 export default function CourseViewPage() {
   const { courseId = "" } = useParams();
   const { data: course, isPending: coursePending } = useCourse(courseId);
   const { data: curriculum, isPending: curriculumPending } = useCourseLessons(courseId);
-  const { data: progress, isPending: progressPending } = useCourseProgress(courseId);
+  const { data: isEnrolled, isPending: enrollmentPending } = useCheckEnrollment(courseId);
+  const { data: progress, isPending: progressPending } = useCourseProgress(isEnrolled ? courseId : "");
   const { update, isPending: updating } = useUpdateLessonProgress();
   const allLessons = useMemo(() => curriculum?.sections.flatMap((section) => section.lessons.map((lesson) => ({ ...lesson, section: section.name }))) ?? [], [curriculum]);
   const [currentLessonId, setCurrentLessonId] = useState("");
   useEffect(() => {
     if (!currentLessonId && allLessons.length) setCurrentLessonId(allLessons[0].id);
   }, [allLessons, currentLessonId]);
-  const { data: currentLesson, isPending: lessonPending } = useLesson(currentLessonId);
+  const { data: currentLesson, isPending: lessonPending } = useLesson(isEnrolled ? currentLessonId : "");
   const completedIds = new Set(progress?.lessons.filter((lesson) => lesson.isCompleted).map((lesson) => lesson._id) ?? []);
   const selectedProgress = progress?.lessons.find((lesson) => lesson._id === currentLessonId);
   const isCompleted = selectedProgress?.isCompleted ?? completedIds.has(currentLessonId);
 
-  if (coursePending || curriculumPending || progressPending) return <div className="min-h-screen grid place-items-center">Loading your classroom...</div>;
+  if (coursePending || curriculumPending || enrollmentPending || (isEnrolled && progressPending)) return <div className="min-h-screen grid place-items-center">Loading your classroom...</div>;
   if (!course || !curriculum) return <div className="min-h-screen grid place-items-center">Course content is unavailable.</div>;
+  if (!isEnrolled) return <Navigate to={`/courses/${course.slug}`} replace />;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
