@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Backend feature modules and their main API flows have been manually tested through Postman. Frontend API services and React Query hooks are connected to the main user-facing workflows: course discovery/details, student learning/progress, instructor course/lesson management, checkout initiation, and admin course review. The remaining phase is verification: frontend build/lint, browser testing, full user journeys, and Paymob end-to-end validation.
+> **Project status:** Backend feature modules and their main API flows have been manually tested through Postman. Frontend UI integration now includes responsive navigation, URL-backed course search/filters, API-backed Home/Courses screens, student course learning and reversible progress tracking, instructor course/curriculum management, checkout initiation, and admin user/category/course-review screens. The remaining phase is verification: frontend build/lint, browser testing, full user journeys, and Paymob end-to-end validation.
 
 ## Contents
 
@@ -55,13 +55,13 @@ The following backend feature modules have been implemented:
 - Authentication uses React Query, an in-memory access token, an HTTP-only refresh-token cookie, automatic refresh handling, and logout.
 - React Query is configured at the application root.
 - Feature API services and React Query hooks are implemented for Authentication, Categories, Courses, Lessons, Enrollments, Payments, and Learning Progress.
-- Course discovery uses live course/category APIs, including text search and category/level filters.
+- Home course cards and Course discovery use live course/category APIs. Search, category, level, and client-side page state are reflected in URL query parameters. The listing currently loads up to 50 courses per API request; pagination/search are limited to that returned set until backend search/count metadata is added.
 - Course details and curriculum use live API data. Students can enroll in free courses or continue to checkout for paid courses.
-- The student learning page loads lesson data and course progress, supports lesson navigation, and persists completion updates.
-- The instructor workspace supports course creation, detail editing, deletion, submit-for-review/unpublish actions, and lesson creation/editing/deletion.
-- The admin course review page lists pending submissions and supports approve/publish and reject-with-reason actions.
+- The student learning page loads lesson data and course progress, supports lesson navigation, and toggles lessons between complete and incomplete with persisted updates.
+- The instructor workspace supports course creation/editing/deletion, submit-for-review/unpublish actions, lesson creation/editing/deletion, section renaming, and section/lesson reordering.
+- Admin screens include a read-only user directory, category CRUD, and a course review queue with approve/publish and reject-with-reason actions. User role changes, account suspension, and deletion are not available because the backend currently exposes only GET /user.
 - Checkout starts a backend payment and redirects to the returned Paymob hosted checkout URL. The frontend does not collect or store card details.
-- Role-protected routes and role-specific navigation are in place. Broader admin user/category management screens remain future work.
+- Role-protected routes and responsive role-specific navigation are in place. Unfinished prototype routes for calendars, referrals, meetings, and membership pricing now redirect to the course catalog; their source components remain in the repository for possible future work.
 
 ## Product Rules and Technical Decisions
 
@@ -206,7 +206,7 @@ Protected operations enforce authentication, roles, and resource ownership. Exac
 - Systematic browser testing of the integrated screens, responsive layouts, and route protection.
 - Full browser-based user journeys across student, instructor, and administrator roles.
 - A successful end-to-end Paymob checkout and real provider callback verification. The frontend now redirects to the hosted checkout URL returned by the backend, but the external provider flow still needs a successful real test. A backend-controlled mock payment adapter may be added if the provider remains unavailable.
-- The broader Admin Dashboard for user and category management; the current admin UI covers course review only.
+- User role editing, account suspension/deletion, and a consolidated Admin Overview. The current UI provides a read-only user directory, category CRUD, and course review; additional user-management actions require backend endpoints and data-model decisions.
 - Feature-level automated backend unit tests (.spec.ts) and backend E2E tests (.e2e-spec.ts) remain deferred.
 
 ### Known items to recheck
@@ -219,7 +219,7 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The main frontend UI integration has been implemented against the existing API services and React Query hooks. The next phase is verification and finalization: run build/lint, test each role in a browser, complete full user journeys, and validate the Paymob callback flow.
+The frontend integration work is on the `frontend/ui-completion` branch. The next phase is verification and finalization: run build/lint, test each role in a browser, complete full user journeys, and validate the Paymob callback flow.
 
 1. **Frontend build and lint verification**
    - Run `npm run build` and `npm run lint` in the frontend and fix all reported issues.
@@ -235,8 +235,8 @@ The main frontend UI integration has been implemented against the existing API s
    - Create a course, add/edit/delete lessons, submit the course for review, and verify status changes after admin review.
 
 5. **Full administrator journey**
-   - Review pending courses, approve/publish or reject with a reason.
-   - Build the broader Admin Dashboard for user and category management as a separate remaining feature.
+   - Review pending courses, approve/publish or reject with a reason; create/edit/delete categories; inspect registered users.
+   - Add role editing, account suspension/deletion, and a consolidated Admin Overview only after the required backend endpoints and permission rules are designed.
 
 6. **Paymob end-to-end verification**
    - Complete a test checkout, receive the provider callback, validate HMAC, confirm payment status, and verify enrollment is granted only after verified success.
