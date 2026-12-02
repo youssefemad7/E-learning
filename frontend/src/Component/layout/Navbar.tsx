@@ -1,105 +1,170 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Search, Menu, X, LogOut } from "lucide-react";
+import React from "react";
+import { useLocation, Link, useNavigate } from "react-router-dom";
+import { faSquare } from "@fortawesome/free-regular-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useLogout } from "../../features/Auth/useLogout";
 import { useRestoreSession } from "../../features/Auth/useRestoreSession";
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `whitespace-nowrap text-sm font-medium transition-colors hover:text-[#159b9d] ${isActive ? "text-[#159b9d]" : "text-slate-700"}`;
-
-export default function Navbar() {
+export default function Component() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchDraft, setSearchDraft] = useState<string | null>(null);
-  const searchValue = searchDraft ?? new URLSearchParams(location.search).get("q") ?? "";
+  const [open, setOpen] = React.useState(false);
+  const [searchValue, setSearchValue] = React.useState(
+    new URLSearchParams(location.search).get("q") ?? ""
+  );
   const { logoutUser, isLoggingOut } = useLogout();
   const { user } = useRestoreSession();
 
-  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+  React.useEffect(() => {
+    setSearchValue(new URLSearchParams(location.search).get("q") ?? "");
+  }, [location.search]);
+
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const query = searchValue.trim();
     navigate(query ? `/courses?q=${encodeURIComponent(query)}` : "/courses");
-    setSearchDraft(null);
-    setMobileOpen(false);
+    setOpen(false);
   };
 
-  const renderSearchForm = (mobile = false) => (
-    <form onSubmit={handleSearch} className={`flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 ${mobile ? "w-full" : "w-52 xl:w-64"}`}>
-      <Search size={17} className="shrink-0 text-slate-400" aria-hidden="true" />
-      <input type="search" value={searchValue} onChange={(event) => setSearchDraft(event.target.value)} placeholder="Search courses" aria-label="Search courses" className="min-w-0 w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
-      <button type="submit" className="sr-only">Search</button>
-    </form>
-  );
+  const linkClass = (path: string) =>
+    location.pathname.toLowerCase() === path.toLowerCase()
+      ? "text-indigo-500 font-bold whitespace-nowrap"
+      : "text-[#000000] font-medium whitespace-nowrap";
 
   return (
-    <header className={`relative z-40 w-full border-b border-slate-200 ${location.pathname === "/home" ? "bg-[#00CBB8]" : "bg-white"}`}>
-      <nav aria-label="Main navigation" className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link to="/home" onClick={() => setMobileOpen(false)} className="flex shrink-0 items-center gap-2" aria-label="TOTC home">
-          <span className="grid h-9 w-9 rotate-45 place-items-center rounded-md bg-[#00CBB8]"><span className="-rotate-45 text-sm font-extrabold text-white">T</span></span>
-          <span className="text-2xl font-extrabold tracking-tight text-slate-900">TOTC</span>
-        </Link>
+    <nav
+      className={`relative z-40 flex w-full items-center justify-between gap-4 border-b border-none px-4 py-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 ${location.pathname === "/home" ? "bg-[#00CBB8]" : "bg-[#FFFFFF]"}`}
+    >
+      <Link to="/home" onClick={() => setOpen(false)} className="relative flex shrink-0 items-center">
+        <FontAwesomeIcon
+          icon={faSquare}
+          className="absolute -left-3 -top-2 rotate-45 text-[#00FFF0] sm:-left-5"
+          size="3x"
+        />
+        <h1 className="z-10 text-2xl font-bold text-[#000000]">TOTC</h1>
+      </Link>
 
-        <div className="hidden items-center gap-5 2xl:flex xl:gap-7">
-          <NavLink to="/home" onClick={() => setMobileOpen(false)} className={navLinkClass}>Home</NavLink>
-          <NavLink to="/courses" end onClick={() => setMobileOpen(false)} className={navLinkClass}>Courses</NavLink>
-          <NavLink to="/blog" onClick={() => setMobileOpen(false)} className={navLinkClass}>Blog</NavLink>
-          {user?.role === "instructor" && <NavLink to="/instructor" onClick={() => setMobileOpen(false)} className={navLinkClass}>Instructor dashboard</NavLink>}
-          {user?.role === "admin" && <NavLink to="/admin/users" onClick={() => setMobileOpen(false)} className={navLinkClass}>User directory</NavLink>}
-          {user?.role === "admin" && <NavLink to="/admin/categories" onClick={() => setMobileOpen(false)} className={navLinkClass}>Categories</NavLink>}
-          {user?.role === "admin" && <NavLink to="/admin/reviews" onClick={() => setMobileOpen(false)} className={navLinkClass}>Course reviews</NavLink>}
+      {/* Original desktop navigation, shown when there is enough room */}
+      <div className="hidden xl:flex xl:flex-1 xl:items-center xl:justify-center xl:gap-6 2xl:gap-8">
+        <Link to="/home" className={linkClass("/home")}>Home</Link>
+        <Link to="/courses" className={linkClass("/courses")}>Courses</Link>
+        <Link to="/blog" className={linkClass("/blog")}>Blog</Link>
+        {user?.role === "instructor" && (
+          <Link to="/instructor" className={linkClass("/instructor")}>Instructor Dashboard</Link>
+        )}
+        {user?.role === "admin" && (
+          <>
+            <Link to="/admin/users" className={linkClass("/admin/users")}>Users</Link>
+            <Link to="/admin/categories" className={linkClass("/admin/categories")}>Categories</Link>
+            <Link to="/admin/reviews" className={linkClass("/admin/reviews")}>Course Reviews</Link>
+          </>
+        )}
+      </div>
+
+      <div className="hidden xl:flex xl:shrink-0 xl:items-center xl:gap-3">
+        <form
+          onSubmit={handleSearch}
+          className="flex w-40 items-center gap-2 rounded-full border border-gray-300 px-3 text-sm 2xl:w-52"
+        >
+          <input
+            className="min-w-0 w-full border-none bg-transparent py-1.5 outline-none placeholder-gray-500"
+            type="search"
+            value={searchValue}
+            onChange={(event) => setSearchValue(event.target.value)}
+            placeholder="Search courses"
+            aria-label="Search courses"
+          />
+          <button type="submit" aria-label="Search" className="shrink-0 text-gray-500">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10.836 10.615 15 14.695" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M9.141 11.738c2.729-1.136 4.001-4.224 2.841-6.898S7.67.921 4.942 2.057C2.211 3.193.94 6.281 2.1 8.955s4.312 3.92 7.041 2.783" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </form>
+        <button
+          type="button"
+          className="cursor-pointer whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white transition hover:bg-indigo-600 disabled:opacity-60"
+          onClick={() => logoutUser()}
+          disabled={isLoggingOut}
+        >
+          {isLoggingOut ? "Logging out..." : "Logout"}
+        </button>
+        <div className="max-w-40 truncate whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white">
+          Welcome {user?.name}
         </div>
+      </div>
 
-        <div className="hidden flex-1 items-center justify-end gap-3 2xl:flex">
-          <div className="hidden xl:block">{renderSearchForm()}</div>
-          {user ? (
+      {/* Mobile/tablet menu */}
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="navbar-mobile-menu"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center xl:hidden"
+      >
+        {open ? (
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m4 4 12 12M16 4 4 16" stroke="#426287" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <svg width="21" height="15" viewBox="0 0 21 15" fill="none" aria-hidden="true">
+            <rect width="21" height="1.5" rx=".75" fill="#426287" />
+            <rect x="8" y="6" width="13" height="1.5" rx=".75" fill="#426287" />
+            <rect x="6" y="13" width="15" height="1.5" rx=".75" fill="#426287" />
+          </svg>
+        )}
+      </button>
+
+      {open && (
+        <div
+          id="navbar-mobile-menu"
+          className="absolute left-0 right-0 top-full flex flex-col items-start gap-4 border-t border-gray-100 bg-white px-5 py-5 text-sm shadow-md xl:hidden"
+        >
+          <Link to="/home" onClick={() => setOpen(false)} className={linkClass("/home")}>Home</Link>
+          <Link to="/courses" onClick={() => setOpen(false)} className={linkClass("/courses")}>Courses</Link>
+          <Link to="/blog" onClick={() => setOpen(false)} className={linkClass("/blog")}>Blog</Link>
+          {user?.role === "instructor" && (
+            <Link to="/instructor" onClick={() => setOpen(false)} className={linkClass("/instructor")}>Instructor Dashboard</Link>
+          )}
+          {user?.role === "admin" && (
             <>
-              <span className="hidden max-w-36 truncate text-sm text-slate-600 xl:block">Hi, {user.name}</span>
-              <button type="button" onClick={() => logoutUser()} disabled={isLoggingOut} className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60">
-                <LogOut size={16} /> {isLoggingOut ? "Signing out..." : "Logout"}
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/" className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Log in</Link>
-              <Link to="/register" className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Sign up</Link>
+              <Link to="/admin/users" onClick={() => setOpen(false)} className={linkClass("/admin/users")}>Users</Link>
+              <Link to="/admin/categories" onClick={() => setOpen(false)} className={linkClass("/admin/categories")}>Categories</Link>
+              <Link to="/admin/reviews" onClick={() => setOpen(false)} className={linkClass("/admin/reviews")}>Course Reviews</Link>
             </>
           )}
-        </div>
-
-        <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} aria-controls="mobile-navigation" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 2xl:hidden">
-          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-      </nav>
-
-      {mobileOpen && (
-        <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg 2xl:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-4">
-            {renderSearchForm(true)}
-            <NavLink to="/home" onClick={() => setMobileOpen(false)} className={navLinkClass}>Home</NavLink>
-            <NavLink to="/courses" onClick={() => setMobileOpen(false)} className={navLinkClass}>Courses</NavLink>
-            <NavLink to="/blog" onClick={() => setMobileOpen(false)} className={navLinkClass}>Blog</NavLink>
-            {user?.role === "instructor" && <NavLink to="/instructor" onClick={() => setMobileOpen(false)} className={navLinkClass}>Instructor dashboard</NavLink>}
-            {user?.role === "admin" && <NavLink to="/admin/users" onClick={() => setMobileOpen(false)} className={navLinkClass}>User directory</NavLink>}
-            {user?.role === "admin" && <NavLink to="/admin/categories" onClick={() => setMobileOpen(false)} className={navLinkClass}>Categories</NavLink>}
-            {user?.role === "admin" && <NavLink to="/admin/reviews" onClick={() => setMobileOpen(false)} className={navLinkClass}>Course reviews</NavLink>}
-            {user ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <span className="text-sm text-slate-600">Signed in as {user.name}</span>
-                <button type="button" onClick={() => logoutUser()} disabled={isLoggingOut} className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-                  <LogOut size={15} /> {isLoggingOut ? "Signing out..." : "Logout"}
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-3 border-t border-slate-100 pt-3">
-                <Link to="/" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold">Log in</Link>
-                <Link to="/register" className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Sign up</Link>
-              </div>
-            )}
+          <form onSubmit={handleSearch} className="flex w-full max-w-sm items-center gap-2 rounded-full border border-gray-300 px-3">
+            <input
+              className="min-w-0 w-full border-none bg-transparent py-2 outline-none placeholder-gray-500"
+              type="search"
+              value={searchValue}
+              onChange={(event) => setSearchValue(event.target.value)}
+              placeholder="Search courses"
+              aria-label="Search courses"
+            />
+            <button type="submit" aria-label="Search" className="shrink-0 text-gray-500">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10.836 10.615 15 14.695" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M9.141 11.738c2.729-1.136 4.001-4.224 2.841-6.898S7.67.921 4.942 2.057C2.211 3.193.94 6.281 2.1 8.955s4.312 3.92 7.041 2.783" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </form>
+          <div className="flex w-full flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
+            <button
+              type="button"
+              className="cursor-pointer rounded-full bg-indigo-500 px-6 py-2 text-white transition hover:bg-indigo-600 disabled:opacity-60"
+              onClick={() => logoutUser()}
+              disabled={isLoggingOut}
+            >
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </button>
+            <div className="max-w-full truncate rounded-full bg-indigo-500 px-6 py-2 text-white">
+              Welcome {user?.name}
+            </div>
           </div>
         </div>
       )}
-    </header>
+    </nav>
   );
 }
