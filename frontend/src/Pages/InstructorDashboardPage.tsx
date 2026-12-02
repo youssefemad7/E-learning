@@ -57,7 +57,7 @@ export default function InstructorDashboardPage() {
     createCourse(payload, { onSuccess: () => setCourseForm({ title: "", description: "", thumbnail: "", price: "0", level: "beginner", category: "", requirements: "", learningOutcomes: "" }) });
   };
 
-  const handleCreateLesson = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateLesson = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedCourseId) return;
     createLesson({ courseId: selectedCourseId, payload: { ...lessonForm, duration: Number(lessonForm.duration) } }, { onSuccess: () => setLessonForm({ title: "", description: "", videoUrl: "", duration: "10", section: "Getting started", isPreview: false }) });
