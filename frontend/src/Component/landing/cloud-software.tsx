@@ -1,8 +1,6 @@
-import { faCalendar, faFile, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faBookOpen, faListCheck, faChartLine } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 interface SoftwareFeature {
   icon: IconDefinition;
@@ -11,74 +9,53 @@ interface SoftwareFeature {
   description: string;
 }
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
 const features: SoftwareFeature[] = [
   {
-    icon: faFile,
+    icon: faBookOpen,
     iconBg: "bg-[#5B72EE]",
-    title: "Online Billing, Invoicing, & Contracts",
-    description:
-      "Simple and secure control of your organization's financial and legal transactions. Send customized invoices and contracts.",
+    title: "Published Course Catalog",
+    description: "Students can browse available courses and review course descriptions, levels, and prices before enrolling.",
   },
   {
-    icon: faCalendar,
+    icon: faListCheck,
     iconBg: "bg-[#00CBB8]",
-    title: "Easy Scheduling & Attendance Tracking",
-    description:
-      "Schedule and reserve classrooms at one campus or multiple campuses. Keep detailed records of student attendance.",
+    title: "Structured Curriculum",
+    description: "Instructors can arrange course content into sections and lessons, and choose which lessons are available as previews.",
   },
   {
-    icon: faUsers,
+    icon: faChartLine,
     iconBg: "bg-[#29B9E7]",
-    title: "Customer Tracking",
-    description:
-      "Automate and track emails to individuals or groups. TOTC's built-in system helps organize your organization.",
+    title: "Saved Learning Progress",
+    description: "Students can mark lessons complete or incomplete and return to their enrolled courses with progress saved.",
   },
 ];
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
 function FeatureCard({ icon, iconBg, title, description }: SoftwareFeature) {
   return (
-    <div className="relative flex flex-col items-center text-center bg-white rounded-xl shadow-md px-6 pt-14 pb-8 mt-10">
-      {/* Icon bubble */}
-      <div
-        className={`${iconBg} w-16 h-16 flex items-center justify-center rounded-full absolute -top-8 left-1/2 -translate-x-1/2`}
-      >
+    <article className="relative mt-10 flex flex-col items-center rounded-xl bg-white px-6 pb-8 pt-14 text-center shadow-md">
+      <div className={`absolute -top-8 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full ${iconBg}`}>
         <FontAwesomeIcon icon={icon} size="2x" style={{ color: "#fff" }} />
       </div>
-
-      <h3 className="font-semibold text-lg md:text-xl mb-3 leading-snug">
-        {title}
-      </h3>
-      <p className="text-gray-500 text-sm leading-relaxed">{description}</p>
-    </div>
+      <h3 className="mb-3 text-lg font-semibold leading-snug md:text-xl">{title}</h3>
+      <p className="text-sm leading-relaxed text-gray-500">{description}</p>
+    </article>
   );
 }
 
-// ─── Main Export ──────────────────────────────────────────────────────────────
-
 export function CloudSoftware() {
   return (
-    <section className="py-12 md:py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F8FC]">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h2 className="font-bold text-2xl sm:text-3xl mb-4">
-            All-In-One <span className="text-[#00CBB8]">Cloud Software.</span>
+    <section className="bg-[#F7F8FC] px-4 py-12 sm:px-6 md:py-20 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-16 text-center">
+          <h2 className="mb-4 text-2xl font-bold sm:text-3xl">
+            The essential <span className="text-[#00CBB8]">learning tools.</span>
           </h2>
-          <p className="text-gray-500 max-w-xl mx-auto leading-relaxed">
-            TOTC is one powerful online software suite that combines all the
-            tools needed to run a successful school or office.
+          <p className="mx-auto max-w-xl leading-relaxed text-gray-500">
+            Explore courses, manage curriculum, and follow learning progress with the features currently available on TOTC.
           </p>
         </div>
-
-        {/* Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((feature) => (
-            <FeatureCard key={feature.title} {...feature} />
-          ))}
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((feature) => <FeatureCard key={feature.title} {...feature} />)}
         </div>
       </div>
     </section>
