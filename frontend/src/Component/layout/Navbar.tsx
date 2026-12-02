@@ -28,7 +28,7 @@ export default function Navbar() {
     setMobileOpen(false);
   };
 
-  const SearchForm = ({ mobile = false }: { mobile?: boolean }) => (
+  const renderSearchForm = (mobile = false) => (
     <form onSubmit={handleSearch} className={`flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 ${mobile ? "w-full" : "w-52 xl:w-64"}`}>
       <Search size={17} className="shrink-0 text-slate-400" aria-hidden="true" />
       <input type="search" value={searchValue} onChange={(event) => setSearchValue(event.target.value)} placeholder="Search courses" aria-label="Search courses" className="min-w-0 w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
@@ -55,7 +55,7 @@ export default function Navbar() {
         </div>
 
         <div className="hidden flex-1 items-center justify-end gap-3 lg:flex">
-          <div className="hidden xl:block"><SearchForm /></div>
+          <div className="hidden xl:block">{renderSearchForm()}</div>
           {user ? (
             <>
               <span className="hidden max-w-36 truncate text-sm text-slate-600 xl:block">Hi, {user.name}</span>
@@ -79,7 +79,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg lg:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-4">
-            <SearchForm mobile />
+            {renderSearchForm(true)}
             <NavLink to="/home" className={navLinkClass}>Home</NavLink>
             <NavLink to="/courses" className={navLinkClass}>Courses</NavLink>
             <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
