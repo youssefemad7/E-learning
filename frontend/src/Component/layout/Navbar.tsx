@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Search, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import { Search, Menu, X, LogOut } from "lucide-react";
 import { useLogout } from "../../features/Auth/useLogout";
 import { useRestoreSession } from "../../features/Auth/useRestoreSession";
 
@@ -16,10 +16,7 @@ export default function Navbar() {
   const { logoutUser, isLoggingOut } = useLogout();
   const { user } = useRestoreSession();
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-
+  useEffect(() => setMobileOpen(false), [location.pathname]);
   useEffect(() => {
     setSearchValue(new URLSearchParams(location.search).get("q") ?? "");
   }, [location.search]);
@@ -31,24 +28,10 @@ export default function Navbar() {
     setMobileOpen(false);
   };
 
-  const roleLink =
-    user?.role === "instructor"
-      ? { to: "/instructor", label: "Instructor dashboard", icon: LayoutDashboard }
-      : user?.role === "admin"
-        ? { to: "/admin/users", label: "User directory", icon: LayoutDashboard }
-        : null;
-
   const SearchForm = ({ mobile = false }: { mobile?: boolean }) => (
     <form onSubmit={handleSearch} className={`flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 ${mobile ? "w-full" : "w-52 xl:w-64"}`}>
       <Search size={17} className="shrink-0 text-slate-400" aria-hidden="true" />
-      <input
-        type="search"
-        value={searchValue}
-        onChange={(event) => setSearchValue(event.target.value)}
-        placeholder="Search courses"
-        aria-label="Search courses"
-        className="min-w-0 w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
-      />
+      <input type="search" value={searchValue} onChange={(event) => setSearchValue(event.target.value)} placeholder="Search courses" aria-label="Search courses" className="min-w-0 w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
       <button type="submit" className="sr-only">Search</button>
     </form>
   );
@@ -57,9 +40,7 @@ export default function Navbar() {
     <header className={`relative z-40 w-full border-b border-slate-200 ${location.pathname === "/home" ? "bg-[#00CBB8]" : "bg-white"}`}>
       <nav aria-label="Main navigation" className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/home" className="flex shrink-0 items-center gap-2" aria-label="TOTC home">
-          <span className="grid h-9 w-9 rotate-45 place-items-center rounded-md bg-[#00CBB8]">
-            <span className="-rotate-45 text-sm font-extrabold text-white">T</span>
-          </span>
+          <span className="grid h-9 w-9 rotate-45 place-items-center rounded-md bg-[#00CBB8]"><span className="-rotate-45 text-sm font-extrabold text-white">T</span></span>
           <span className="text-2xl font-extrabold tracking-tight text-slate-900">TOTC</span>
         </Link>
 
@@ -67,8 +48,8 @@ export default function Navbar() {
           <NavLink to="/home" className={navLinkClass}>Home</NavLink>
           <NavLink to="/courses" end className={navLinkClass}>Courses</NavLink>
           <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
-          {roleLink && <NavLink to={roleLink.to} className={navLinkClass}>{roleLink.label}</NavLink>}
-            {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>
+          {user?.role === "instructor" && <NavLink to="/instructor" className={navLinkClass}>Instructor dashboard</NavLink>}
+          {user?.role === "admin" && <NavLink to="/admin/users" className={navLinkClass}>User directory</NavLink>}
           {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>}
         </div>
 
@@ -77,12 +58,7 @@ export default function Navbar() {
           {user ? (
             <>
               <span className="hidden max-w-36 truncate text-sm text-slate-600 xl:block">Hi, {user.name}</span>
-              <button
-                type="button"
-                onClick={() => logoutUser()}
-                disabled={isLoggingOut}
-                className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
-              >
+              <button type="button" onClick={() => logoutUser()} disabled={isLoggingOut} className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60">
                 <LogOut size={16} /> {isLoggingOut ? "Signing out..." : "Logout"}
               </button>
             </>
@@ -94,14 +70,7 @@ export default function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((open) => !open)}
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-navigation"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"
-        >
+        <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} aria-controls="mobile-navigation" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden">
           {mobileOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </nav>
@@ -113,7 +82,9 @@ export default function Navbar() {
             <NavLink to="/home" className={navLinkClass}>Home</NavLink>
             <NavLink to="/courses" className={navLinkClass}>Courses</NavLink>
             <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
-            {roleLink && <NavLink to={roleLink.to} className={navLinkClass}>{roleLink.label}</NavLink>}
+            {user?.role === "instructor" && <NavLink to="/instructor" className={navLinkClass}>Instructor dashboard</NavLink>}
+            {user?.role === "admin" && <NavLink to="/admin/users" className={navLinkClass}>User directory</NavLink>}
+            {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>}
             {user ? (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                 <span className="text-sm text-slate-600">Signed in as {user.name}</span>
