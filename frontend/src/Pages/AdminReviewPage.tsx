@@ -4,11 +4,13 @@ import Footer from "../Component/layout/Footer";
 import { useCourses } from "../features/Courses/useCourses";
 import { useApproveCourse } from "../features/Courses/useApproveCourse";
 import { useRejectCourse } from "../features/Courses/useRejectCourse";
+import { useUsers } from "../features/Users/useUsers";
 
 export default function AdminReviewPage() {
   const { data: courses = [], isPending, isError } = useCourses({ status: "pending_review", coursePerPage: 50 });
   const { approve, isPending: approving } = useApproveCourse();
   const { reject, isPending: rejecting } = useRejectCourse();
+  const { data: users = [] } = useUsers();
   const [reasons, setReasons] = useState<Record<string, string>>({});
 
   return (
@@ -23,13 +25,15 @@ export default function AdminReviewPage() {
           {isError && <p className="text-red-600">Unable to load review queue.</p>}
           {!isPending && !isError && courses.length === 0 && <div className="rounded-2xl border border-dashed border-border p-12 text-center"><h2 className="font-semibold text-lg">No courses waiting for review</h2><p className="text-muted-foreground mt-2">New instructor submissions will appear here.</p></div>}
           <div className="space-y-5">
-            {courses.map((course) => <article key={course._id} className="rounded-2xl border border-border bg-card p-6">
+            {courses.map((course) => {
+              const instructor = users.find((user) => user._id === course.instructor);
+              return <article key={course._id} className="rounded-2xl border border-border bg-card p-6">
               <div className="grid md:grid-cols-[220px_1fr] gap-6">
                 <div className="aspect-video bg-muted rounded-xl overflow-hidden">{course.thumbnail && <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />}</div>
                 <div>
                   <div className="flex flex-wrap justify-between gap-3"><h2 className="text-xl font-bold">{course.title}</h2><span className="text-xs rounded-full bg-amber-100 text-amber-800 px-3 py-1 h-fit">Pending review</span></div>
                   <p className="text-sm text-muted-foreground mt-2">{course.description}</p>
-                  <div className="flex flex-wrap gap-4 text-xs text-muted-foreground mt-4"><span className="capitalize">Level: {course.level}</span><span>Price: {course.price === 0 ? "Free" : `EGP ${course.price}`}</span><span>Instructor: {course.instructor}</span></div>
+                  <div className="flex flex-wrap gap-4 text-xs text-muted-foreground mt-4"><span className="capitalize">Level: {course.level}</span><span>Price: {course.price === 0 ? "Free" : `EGP ${course.price}`}</span><span>Instructor: {instructor ? `${instructor.name} (${instructor.email})` : "Account details unavailable"}</span></div>
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-5 mt-6">
@@ -43,7 +47,8 @@ export default function AdminReviewPage() {
                   <button disabled={approving || rejecting} onClick={() => approve(course._id)} className="rounded-lg bg-[#49BBBD] text-white px-5 py-2.5 font-semibold disabled:opacity-50">Approve & publish</button>
                 </div>
               </div>
-            </article>)}
+            </article>;
+            })}
           </div>
         </div>
       </main>
