@@ -4,6 +4,7 @@ import {
   faEnvelope,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Link } from "react-router-dom";
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -28,14 +29,14 @@ function HeroText() {
 function HeroCTA() {
   return (
     <div className="flex flex-col sm:flex-row items-center md:items-center gap-4 sm:gap-6 mt-6 md:mt-8">
-      <button className="cursor-pointer px-8 py-2.5 bg-white/30 hover:bg-indigo-600 transition-colors duration-200 font-bold rounded-full text-white border border-white/40 w-full sm:w-auto">
-        Join for free
-      </button>
+      <Link to="/courses" className="cursor-pointer px-8 py-2.5 bg-white/30 hover:bg-indigo-600 transition-colors duration-200 font-bold rounded-full text-white border border-white/40 w-full sm:w-auto text-center">
+        Explore courses
+      </Link>
 
-      <button className="flex items-center gap-3 text-white hover:opacity-80 transition-opacity">
+      <Link to="/home#what-is-totc" className="flex items-center gap-3 text-white hover:opacity-80 transition-opacity">
         <FontAwesomeIcon icon={faCirclePlay} size="2x" />
-        <span className="text-base font-medium">Watch how it works</span>
-      </button>
+        <span className="text-base font-medium">Learn about TOTC</span>
+      </Link>
     </div>
   );
 }
