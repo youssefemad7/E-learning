@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Search, Menu, X, LogOut, LayoutDashboard, BookOpen } from "lucide-react";
+import { Search, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import { useLogout } from "../../features/Auth/useLogout";
 import { useRestoreSession } from "../../features/Auth/useRestoreSession";
 
@@ -35,7 +35,7 @@ export default function Navbar() {
     user?.role === "instructor"
       ? { to: "/instructor", label: "Instructor dashboard", icon: LayoutDashboard }
       : user?.role === "admin"
-        ? { to: "/admin/reviews", label: "Course reviews", icon: BookOpen }
+        ? { to: "/admin/users", label: "User directory", icon: LayoutDashboard }
         : null;
 
   const SearchForm = ({ mobile = false }: { mobile?: boolean }) => (
@@ -68,6 +68,8 @@ export default function Navbar() {
           <NavLink to="/courses" end className={navLinkClass}>Courses</NavLink>
           <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
           {roleLink && <NavLink to={roleLink.to} className={navLinkClass}>{roleLink.label}</NavLink>}
+            {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>
+          {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>}
         </div>
 
         <div className="hidden flex-1 items-center justify-end gap-3 lg:flex">
