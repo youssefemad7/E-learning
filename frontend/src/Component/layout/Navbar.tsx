@@ -202,6 +202,8 @@ export default function Component() {
         >
           About Us
         </Link>
+        {user?.role === "instructor" && <Link to="/instructor" className="block font-medium py-2">Instructor Dashboard</Link>}
+        {user?.role === "admin" && <Link to="/admin/reviews" className="block font-medium py-2">Course Reviews</Link>}
         <button className="cursor-pointer px-6 py-2 mt-2 bg-[#FFFFFF] hover:bg-indigo-600 transition text-black rounded-full text-sm">
           <Link to="/">Login</Link>
         </button>
