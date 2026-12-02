@@ -1,243 +1,133 @@
-import React from "react";
-import { useLocation, Link } from "react-router-dom";
-import { faSquare } from "@fortawesome/free-regular-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Search, Menu, X, LogOut, LayoutDashboard, BookOpen } from "lucide-react";
 import { useLogout } from "../../features/Auth/useLogout";
 import { useRestoreSession } from "../../features/Auth/useRestoreSession";
 
-export default function Component() {
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `whitespace-nowrap text-sm font-medium transition-colors hover:text-[#159b9d] ${isActive ? "text-[#159b9d]" : "text-slate-700"}`;
+
+export default function Navbar() {
   const location = useLocation();
-  const [open, setOpen] = React.useState(false);
+  const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
   const { logoutUser, isLoggingOut } = useLogout();
   const { user } = useRestoreSession();
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    setSearchValue(new URLSearchParams(location.search).get("q") ?? "");
+  }, [location.search]);
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = searchValue.trim();
+    navigate(query ? `/courses?q=${encodeURIComponent(query)}` : "/courses");
+    setMobileOpen(false);
+  };
+
+  const roleLink =
+    user?.role === "instructor"
+      ? { to: "/instructor", label: "Instructor dashboard", icon: LayoutDashboard }
+      : user?.role === "admin"
+        ? { to: "/admin/reviews", label: "Course reviews", icon: BookOpen }
+        : null;
+
+  const SearchForm = ({ mobile = false }: { mobile?: boolean }) => (
+    <form onSubmit={handleSearch} className={`flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 ${mobile ? "w-full" : "w-52 xl:w-64"}`}>
+      <Search size={17} className="shrink-0 text-slate-400" aria-hidden="true" />
+      <input
+        type="search"
+        value={searchValue}
+        onChange={(event) => setSearchValue(event.target.value)}
+        placeholder="Search courses"
+        aria-label="Search courses"
+        className="min-w-0 w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+      />
+      <button type="submit" className="sr-only">Search</button>
+    </form>
+  );
+
   return (
-    <nav
-      className={`flex items-center justify-between px-16 md:px-16 lg:px-24 xl:px-32 py-4 border-b border-none  relative transition-all ${location.pathname === "/home" ? "bg-[#00CBB8]" : "bg-[#FFFFFF]"}`}
-    >
-      <div className="flex relative">
-        <FontAwesomeIcon
-          icon={faSquare}
-          className="rotate-45 text-[#00FFF0] absolute -top-2 -left-5"
-          size="3x"
-        />
+    <header className={`relative z-40 w-full border-b border-slate-200 ${location.pathname === "/home" ? "bg-[#00CBB8]" : "bg-white"}`}>
+      <nav aria-label="Main navigation" className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <Link to="/home" className="flex shrink-0 items-center gap-2" aria-label="TOTC home">
+          <span className="grid h-9 w-9 rotate-45 place-items-center rounded-md bg-[#00CBB8]">
+            <span className="-rotate-45 text-sm font-extrabold text-white">T</span>
+          </span>
+          <span className="text-2xl font-extrabold tracking-tight text-slate-900">TOTC</span>
+        </Link>
 
-        <h1 className="text-[#000000] font-bold gap-5 text-2xl z-99">TOTC</h1>
-      </div>
+        <div className="hidden items-center gap-5 lg:flex xl:gap-7">
+          <NavLink to="/home" className={navLinkClass}>Home</NavLink>
+          <NavLink to="/courses" end className={navLinkClass}>Courses</NavLink>
+          <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
+          {roleLink && <NavLink to={roleLink.to} className={navLinkClass}>{roleLink.label}</NavLink>}
+        </div>
 
-      {/* Desktop Menu */}
-      <div className="hidden sm:flex items-center gap-8 ">
-        <div className="hidden sm:flex absolute left-3/9 -translate-x-1/2 items-center gap-10 ">
-          <Link
-            to="/home"
-            className={
-              location.pathname === "/home"
-                ? "text-indigo-500 font-bold"
-                : "text-[#000000] font-medium"
-            }
-          >
-            Home
-          </Link>
-          <Link
-            to="/Courses"
-            className={
-              location.pathname === "/Courses"
-                ? "text-indigo-500 font-bold"
-                : "text-[#000000] font-medium"
-            }
-          >
-            Courses
-          </Link>
-          <Link
-            to="/Careers"
-            className={
-              location.pathname === "/Careers"
-                ? "text-indigo-500 font-bold"
-                : "text-[#000000] font-medium"
-            }
-          >
-            Careers
-          </Link>
-          <Link
-            to="/Blog"
-            className={
-              location.pathname === "/Blog"
-                ? "text-indigo-500 font-bold"
-                : "text-[#000000] font-medium"
-            }
-          >
-            Blog
-          </Link>
-          <Link
-            to="/AboutUs"
-            className={
-              location.pathname === "/AboutUs"
-                ? "text-indigo-500 font-bold"
-                : "text-[#000000] font-medium"
-            }
-          >
-            About Us
-          </Link>
-          {user?.role === "instructor" && (
-            <Link
-              to="/instructor"
-              className="text-[#000000] font-medium whitespace-nowrap"
-            >
-              Instructor Dashboard
-            </Link>
-          )}
-          {user?.role === "admin" && (
-            <Link
-              to="/admin/reviews"
-              className="text-[#000000] font-medium whitespace-nowrap"
-            >
-              Course Reviews
-            </Link>
+        <div className="hidden flex-1 items-center justify-end gap-3 md:flex">
+          <div className="hidden xl:block"><SearchForm /></div>
+          {user ? (
+            <>
+              <span className="hidden max-w-36 truncate text-sm text-slate-600 xl:block">Hi, {user.name}</span>
+              <button
+                type="button"
+                onClick={() => logoutUser()}
+                disabled={isLoggingOut}
+                className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              >
+                <LogOut size={16} /> {isLoggingOut ? "Signing out..." : "Logout"}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/" className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600">Log in</Link>
+              <Link to="/register" className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Sign up</Link>
+            </>
           )}
         </div>
-        <div className="hidden lg:flex items-center text-sm gap-2 border  border-gray-300 px-3 rounded-full absolute left-5/8 -translate-x-1/2">
-          <input
-            className="py-1.5 w-full bg-transparent outline-none placeholder-gray-500 border-none"
-            type="text"
-            placeholder="Search products"
-          />
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M10.836 10.615 15 14.695"
-              stroke="#7A7B7D"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              clip-rule="evenodd"
-              d="M9.141 11.738c2.729-1.136 4.001-4.224 2.841-6.898S7.67.921 4.942 2.057C2.211 3.193.94 6.281 2.1 8.955s4.312 3.92 7.041 2.783"
-              stroke="#7A7B7D"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-
-        {/* <Link to="/register">
-          <button className="cursor-pointer px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full">
-            Sign Up
-          </button>
-        </Link> */}
-        <button
-          className="cursor-pointer px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full "
-          onClick={() => logoutUser()}
-          disabled={isLoggingOut}
-        >
-          {isLoggingOut ? "Logging out..." : "Logout"}
-        </button>
-        <div className="cursor-pointer px-6 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full ">
-          Welcome {user?.name}
-        </div>
-      </div>
-
-      <button
-        onClick={() => (open ? setOpen(false) : setOpen(true))}
-        aria-label="Menu"
-        className="sm:hidden"
-      >
-        {/* Menu Icon SVG */}
-        <svg
-          width="21"
-          height="15"
-          viewBox="0 0 21 15"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <rect width="21" height="1.5" rx=".75" fill="#426287" />
-          <rect x="8" y="6" width="13" height="1.5" rx=".75" fill="#426287" />
-          <rect x="6" y="13" width="15" height="1.5" rx=".75" fill="#426287" />
-        </svg>
-      </button>
-
-      {/* Mobile Menu */}
-      <div
-        className={`${open ? "flex" : "hidden"}  absolute top-15 left-0 w-full bg-[#FFFFFF] shadow-md py-4 flex-col items-start gap-2 px-5 text-sm md:hidden z-9999`}
-      >
-        <Link
-          to="/home"
-          className={`block ${
-            location.pathname === "/home"
-              ? "text-indigo-500 font-bold"
-              : "text-[#000000] font-medium"
-          }`}
-        >
-          Home
-        </Link>
-        <Link
-          to="/Courses"
-          className={`block ${
-            location.pathname === "/Courses"
-              ? "text-indigo-500 font-bold"
-              : "text-[#000000] font-medium"
-          }`}
-        >
-          Courses
-        </Link>
-        <Link
-          to="/Careers"
-          className={`block ${
-            location.pathname === "/Careers"
-              ? "text-indigo-500 font-bold"
-              : "text-[#000000] font-medium"
-          }`}
-        >
-          Careers
-        </Link>
-        <Link
-          to="/Blog"
-          className={`block ${
-            location.pathname === "/Blog"
-              ? "text-indigo-500 font-bold"
-              : "text-[#000000] font-medium"
-          }`}
-        >
-          Blog
-        </Link>
-        <Link
-          to="/AboutUs"
-          className={`block ${
-            location.pathname === "/AboutUs"
-              ? "text-indigo-500 font-bold"
-              : "text-[#000000] font-medium"
-          }`}
-        >
-          About Us
-        </Link>
-        {user?.role === "instructor" && (
-          <Link to="/instructor" className="block font-medium py-2">
-            Instructor Dashboard
-          </Link>
-        )}
-        {user?.role === "admin" && (
-          <Link to="/admin/reviews" className="block font-medium py-2">
-            Course Reviews
-          </Link>
-        )}
 
         <button
-          className="cursor-pointer px-6 py-2 mt-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full text-sm "
-          onClick={() => logoutUser()}
-          disabled={isLoggingOut}
+          type="button"
+          onClick={() => setMobileOpen((open) => !open)}
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 md:hidden"
         >
-          {isLoggingOut ? "Logging out..." : "Logout"}
+          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-        <div className="cursor-pointer px-6 py-2 mt-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full text-sm  ">
-          Welcome {user?.name}
+      </nav>
+
+      {mobileOpen && (
+        <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg md:hidden">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4">
+            <SearchForm mobile />
+            <NavLink to="/home" className={navLinkClass}>Home</NavLink>
+            <NavLink to="/courses" className={navLinkClass}>Courses</NavLink>
+            <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
+            {roleLink && <NavLink to={roleLink.to} className={navLinkClass}>{roleLink.label}</NavLink>}
+            {user ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                <span className="text-sm text-slate-600">Signed in as {user.name}</span>
+                <button type="button" onClick={() => logoutUser()} disabled={isLoggingOut} className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+                  <LogOut size={15} /> {isLoggingOut ? "Signing out..." : "Logout"}
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-3 border-t border-slate-100 pt-3">
+                <Link to="/" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold">Log in</Link>
+                <Link to="/register" className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Sign up</Link>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </nav>
+      )}
+    </header>
   );
 }

@@ -14,7 +14,6 @@ import CourseDetailPage from "./Pages/CourseDetailPage";
 import CourseViewPage from "./Pages/CourseViewPage";
 import InstructorDashboardPage from "./Pages/InstructorDashboardPage";
 import AdminReviewPage from "./Pages/AdminReviewPage";
-import Search from "./Pages/Search";
 import MeetingPage from "./Pages/MeetingPage";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
@@ -29,23 +28,29 @@ function RoleRoute({ user, allowedRoles }: { user: { role: Role } | null; allowe
 
 const App = () => {
   const { isRestoring, user } = useRestoreSession();
-  if (isRestoring) return <div className="min-h-screen grid place-items-center">Checking session...</div>;
+  if (isRestoring) return <div className="grid min-h-screen place-items-center">Checking session...</div>;
 
   return (
     <>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/" element={user ? <Navigate to="/home" replace /> : <Login />} />
+          <Route path="/register" element={user ? <Navigate to="/home" replace /> : <Register />} />
+
+          <Route path="/home" element={<Home />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/courses/:slug" element={<CourseDetailPage />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blogdetail" element={<BlogDetail />} />
+          <Route path="/membership" element={<MemberShip />} />
+          <Route path="/search" element={<Navigate to="/courses" replace />} />
+          <Route path="/coursespage" element={<Navigate to="/courses" replace />} />
+
           <Route element={<ProtectedRoute user={user} />}>
-            <Route path="/home" element={<Home />} />
-            <Route path="/courses" element={<Courses />} />
-            <Route path="/courses/:slug" element={<CourseDetailPage />} />
             <Route element={<RoleRoute user={user} allowedRoles={["student"]} />}>
               <Route path="/learn/:courseId" element={<CourseViewPage />} />
               <Route path="/checkout/:courseId" element={<CheckoutPage />} />
             </Route>
-            <Route path="/search" element={<Search />} />
             <Route element={<RoleRoute user={user} allowedRoles={["instructor"]} />}>
               <Route path="/instructor" element={<InstructorDashboardPage />} />
             </Route>
@@ -53,14 +58,11 @@ const App = () => {
               <Route path="/admin/reviews" element={<AdminReviewPage />} />
             </Route>
           </Route>
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blogdetail" element={<BlogDetail />} />
-          <Route path="/membership" element={<MemberShip />} />
+
           <Route path="/coursecalendar1" element={<CourseCalendar1 />} />
           <Route path="/coursecalendar2" element={<CourseCalendar2 />} />
           <Route path="/coursecalendarpage" element={<CourseCalendarPage />} />
           <Route path="/meetingpage" element={<MeetingPage />} />
-          <Route path="/coursespage" element={<Courses />} />
           <Route path="*" element={<Navigate to="/courses" replace />} />
         </Routes>
       </BrowserRouter>
