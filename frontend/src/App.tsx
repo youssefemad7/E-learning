@@ -57,7 +57,7 @@ const App = () => {
             </Route>
           </Route>
 
-          {/* Prototype pages without backend support are retained in source but not exposed as working product routes. */}
+          {/* Archived prototype pages live in src/not-used and are not exposed as product routes. */}
           <Route path="/coursecalendar1" element={<Navigate to="/courses" replace />} />
           <Route path="/coursecalendar2" element={<Navigate to="/courses" replace />} />
           <Route path="/coursecalendarpage" element={<Navigate to="/courses" replace />} />
