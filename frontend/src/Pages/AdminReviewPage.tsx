@@ -29,7 +29,7 @@ export default function AdminReviewPage() {
                 <div>
                   <div className="flex flex-wrap justify-between gap-3"><h2 className="text-xl font-bold">{course.title}</h2><span className="text-xs rounded-full bg-amber-100 text-amber-800 px-3 py-1 h-fit">Pending review</span></div>
                   <p className="text-sm text-muted-foreground mt-2">{course.description}</p>
-                  <div className="flex flex-wrap gap-4 text-xs text-muted-foreground mt-4"><span className="capitalize">Level: {course.level}</span><span>Price: {course.price === 0 ? "Free" : \`EGP \${course.price}\`}</span><span>Instructor: {course.instructor}</span></div>
+                  <div className="flex flex-wrap gap-4 text-xs text-muted-foreground mt-4"><span className="capitalize">Level: {course.level}</span><span>Price: {course.price === 0 ? "Free" : `EGP ${course.price}`}</span><span>Instructor: {course.instructor}</span></div>
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-5 mt-6">

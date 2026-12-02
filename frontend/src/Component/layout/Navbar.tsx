@@ -27,7 +27,7 @@ export default function Component() {
 
       {/* Desktop Menu */}
       <div className="hidden sm:flex items-center gap-8 ">
-        <div className="hidden sm:flex absolute left-3/7 -translate-x-1/2 items-center gap-10 ">
+        <div className="hidden sm:flex absolute left-3/9 -translate-x-1/2 items-center gap-10 ">
           <Link
             to="/home"
             className={
@@ -78,10 +78,24 @@ export default function Component() {
           >
             About Us
           </Link>
-          {user?.role === "instructor" && <Link to="/instructor" className="text-[#000000] font-medium whitespace-nowrap">Instructor Dashboard</Link>}
-          {user?.role === "admin" && <Link to="/admin/reviews" className="text-[#000000] font-medium whitespace-nowrap">Course Reviews</Link>}
+          {user?.role === "instructor" && (
+            <Link
+              to="/instructor"
+              className="text-[#000000] font-medium whitespace-nowrap"
+            >
+              Instructor Dashboard
+            </Link>
+          )}
+          {user?.role === "admin" && (
+            <Link
+              to="/admin/reviews"
+              className="text-[#000000] font-medium whitespace-nowrap"
+            >
+              Course Reviews
+            </Link>
+          )}
         </div>
-        <div className="hidden lg:flex items-center text-sm gap-2 border  border-gray-300 px-3 rounded-full absolute left-4/6 -translate-x-1/2">
+        <div className="hidden lg:flex items-center text-sm gap-2 border  border-gray-300 px-3 rounded-full absolute left-5/8 -translate-x-1/2">
           <input
             className="py-1.5 w-full bg-transparent outline-none placeholder-gray-500 border-none"
             type="text"
@@ -112,23 +126,21 @@ export default function Component() {
           </svg>
         </div>
 
-        <Link to="/">
-          <button className="cursor-pointer px-8 py-2 bg-[#FFFFFF] hover:bg-indigo-600 transition text-black rounded-full left-1/2 -translate-x-1/5">
-            Login
-          </button>
-        </Link>
-        <Link to="/register">
-          <button className="cursor-pointer px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full left-1/2 -translate-x-5/15">
+        {/* <Link to="/register">
+          <button className="cursor-pointer px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full">
             Sign Up
           </button>
-        </Link>
+        </Link> */}
         <button
-          className="cursor-pointer px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full left-1/2 -translate-x-5/15"
+          className="cursor-pointer px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full "
           onClick={() => logoutUser()}
           disabled={isLoggingOut}
         >
           {isLoggingOut ? "Logging out..." : "Logout"}
         </button>
+        <div className="cursor-pointer px-6 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full ">
+          Welcome {user?.name}
+        </div>
       </div>
 
       <button
@@ -204,18 +216,27 @@ export default function Component() {
         >
           About Us
         </Link>
-        {user?.role === "instructor" && <Link to="/instructor" className="block font-medium py-2">Instructor Dashboard</Link>}
-        {user?.role === "admin" && <Link to="/admin/reviews" className="block font-medium py-2">Course Reviews</Link>}
-        <button className="cursor-pointer px-6 py-2 mt-2 bg-[#FFFFFF] hover:bg-indigo-600 transition text-black rounded-full text-sm">
-          <Link to="/">Login</Link>
-        </button>
+        {user?.role === "instructor" && (
+          <Link to="/instructor" className="block font-medium py-2">
+            Instructor Dashboard
+          </Link>
+        )}
+        {user?.role === "admin" && (
+          <Link to="/admin/reviews" className="block font-medium py-2">
+            Course Reviews
+          </Link>
+        )}
 
         <button
-          onClick={() => logoutUser()}
           className="cursor-pointer px-6 py-2 mt-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full text-sm "
+          onClick={() => logoutUser()}
+          disabled={isLoggingOut}
         >
-          <Link to="/register">Sign Up</Link>
+          {isLoggingOut ? "Logging out..." : "Logout"}
         </button>
+        <div className="cursor-pointer px-6 py-2 mt-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full text-sm  ">
+          Welcome {user?.name}
+        </div>
       </div>
     </nav>
   );

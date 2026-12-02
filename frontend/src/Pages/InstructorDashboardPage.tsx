@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
@@ -29,7 +29,8 @@ export default function InstructorDashboardPage() {
   const { remove: deleteCourse } = useDeleteCourse();
   const { submitForReview } = useSubmitCourseForReview();
   const { unpublish } = useUnpublishCourse();
-  const [selectedCourseId, setSelectedCourseId] = useState("");
+  const [selectedCourseIdState, setSelectedCourseId] = useState("");
+  const selectedCourseId = selectedCourseIdState || courses[0]?._id || "";
   const { data: curriculum } = useCourseLessons(selectedCourseId);
   const { create: createLesson, isPending: creatingLesson } = useCreateLesson();
   const { deleteLesson } = useDeleteLesson();
@@ -37,10 +38,6 @@ export default function InstructorDashboardPage() {
 
   const [courseForm, setCourseForm] = useState({ title: "", description: "", thumbnail: "", price: "0", level: "beginner" as CourseLevel, category: "", requirements: "", learningOutcomes: "" });
   const [lessonForm, setLessonForm] = useState({ title: "", description: "", videoUrl: "", duration: "10", section: "Getting started", isPreview: false });
-
-  useEffect(() => {
-    if (!selectedCourseId && courses.length) setSelectedCourseId(courses[0]._id);
-  }, [courses, selectedCourseId]);
 
   const handleCreateCourse = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -98,8 +95,8 @@ export default function InstructorDashboardPage() {
             <section className="space-y-6">
               <div className="rounded-2xl border border-border bg-card p-6">
                 <h2 className="text-xl font-bold mb-4">Your courses</h2>
-                {isPending ? <p>Loading courses...</p> : courses.length === 0 ? <p className="text-muted-foreground">You have not created any courses yet.</p> : <div className="space-y-3">{courses.map((course) => <div key={course._id} className={\`rounded-xl border p-4 \${selectedCourseId === course._id ? "border-[#49BBBD] bg-[#49BBBD]/5" : "border-border"}\`}>
-                  <div className="flex flex-wrap justify-between gap-3"><button onClick={() => setSelectedCourseId(course._id)} className="text-left flex-1 min-w-0"><span className="font-semibold block">{course.title}</span><span className="text-xs text-muted-foreground capitalize">{course.status.replace("_", " ")}</span></button><span className="text-sm font-semibold">{course.price === 0 ? "Free" : \`EGP \${course.price}\`}</span></div>
+                {isPending ? <p>Loading courses...</p> : courses.length === 0 ? <p className="text-muted-foreground">You have not created any courses yet.</p> : <div className="space-y-3">{courses.map((course) => <div key={course._id} className={`rounded-xl border p-4 ${selectedCourseId === course._id ? "border-[#49BBBD] bg-[#49BBBD]/5" : "border-border"}`}>
+                  <div className="flex flex-wrap justify-between gap-3"><button onClick={() => setSelectedCourseId(course._id)} className="text-left flex-1 min-w-0"><span className="font-semibold block">{course.title}</span><span className="text-xs text-muted-foreground capitalize">{course.status.replace("_", " ")}</span></button><span className="text-sm font-semibold">{course.price === 0 ? "Free" : `EGP ${course.price}`}</span></div>
                   <div className="flex flex-wrap gap-2 mt-3"><button onClick={() => handleEditCourse(course._id, course.title, course.description)} className="text-xs rounded-md border px-3 py-2">Edit details</button>{(course.status === "draft" || course.status === "rejected") && <button onClick={() => submitForReview(course._id)} className="text-xs rounded-md bg-[#49BBBD] text-white px-3 py-2">Submit for review</button>}{course.status === "published" && <button onClick={() => unpublish(course._id)} className="text-xs rounded-md border px-3 py-2">Unpublish</button>}{course.status !== "published" && <button onClick={() => { if (window.confirm("Delete this course?")) deleteCourse(course._id); }} className="text-xs rounded-md border border-red-200 text-red-600 px-3 py-2">Delete</button>}</div>
                   {course.rejectionReason && <p className="text-xs text-red-600 mt-2">Review feedback: {course.rejectionReason}</p>}
                 </div>)}</div>}
