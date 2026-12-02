@@ -78,6 +78,8 @@ export default function Component() {
           >
             About Us
           </Link>
+          {user?.role === "instructor" && <Link to="/instructor" className="text-[#000000] font-medium whitespace-nowrap">Instructor Dashboard</Link>}
+          {user?.role === "admin" && <Link to="/admin/reviews" className="text-[#000000] font-medium whitespace-nowrap">Course Reviews</Link>}
         </div>
         <div className="hidden lg:flex items-center text-sm gap-2 border  border-gray-300 px-3 rounded-full absolute left-4/6 -translate-x-1/2">
           <input
