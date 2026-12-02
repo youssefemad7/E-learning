@@ -1,13 +1,18 @@
-# Not Used Pages
+# Not Used Pages and Prototypes
 
-This folder keeps legacy/prototype page components that are not part of the current application UI.
+This folder contains legacy pages and prototype components that are intentionally excluded from the active application.
 
-These files are intentionally not imported by `App.tsx`. Their former routes redirect to `/courses`.
+They are not imported by `App.tsx`. Old URLs redirect to `/courses` where applicable.
 
-Archived pages:
-- `Search.tsx` — replaced by the search/filter experience on the Courses page.
-- `CourseCalendar1.tsx`, `CourseCalendar2.tsx`, `CourseCalendarPage.tsx` — prototype calendar pages without current backend support.
-- `MeetingPage.tsx` — prototype meeting page without current backend support.
+## Archived pages
+
+- `Search.tsx` — replaced by URL-backed search on the active Courses page.
+- `CoursesPage.tsx` and `CoursesPage/` — legacy course catalog with hard-coded sample courses, fake prices/instructors, and incomplete filter controls. The active page is `Pages/Courses.tsx`.
+- `Blog.tsx`, `BlogDetail.tsx`, `blog/`, and `blogdetails/` — static sample articles and placeholder content. The backend has no Blog API, so these are not presented as live content.
+- `CourseCalendar1.tsx`, `CourseCalendar2.tsx`, `CourseCalendarPage.tsx` — calendar prototypes without backend support.
+- `MeetingPage.tsx` — meeting prototype without backend support.
 - `MemberShip.tsx` — membership/pricing prototype not included in the current MVP.
 
-Keep them here for reference; do not import them into active routes unless the feature is implemented again.
+## Archive policy
+
+Keep these files for reference only. Do not import them into active routes unless the corresponding feature is implemented and connected to real application data.
