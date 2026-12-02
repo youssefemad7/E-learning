@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
@@ -14,7 +15,7 @@ export default function CheckoutPage() {
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     createPayment({ courseId, payload: { firstName: firstName.trim(), lastName: lastName.trim(), phoneNumber: phoneNumber.trim() } }, {
       onSuccess: (result) => {
