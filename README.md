@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Backend feature modules are implemented and have been manually tested through Postman. Frontend authentication is connected to the backend. Most other frontend feature pages are still UI prototypes using static/mock data. The next phase is frontend integration, followed by browser-based manual testing and a final project review.
+> **Project status:** Backend feature modules and their main API flows have been manually tested through Postman. Frontend API services and React Query hooks are connected to the main user-facing workflows: course discovery/details, student learning/progress, instructor course/lesson management, checkout initiation, and admin course review. The remaining phase is verification: frontend build/lint, browser testing, full user journeys, and Paymob end-to-end validation.
 
 ## Contents
 
@@ -212,54 +212,33 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The feature API services and React Query hooks are now in place for the main backend modules. The next phase is UI integration: connect existing screens to those hooks, preserve the current designs where practical, and replace mock data/actions with real API calls. This integration work is not yet complete.
+The main frontend UI integration has been implemented against the existing API services and React Query hooks. The next phase is verification and finalization: run build/lint, test each role in a browser, complete full user journeys, and validate the Paymob callback flow.
 
-1. **Frontend integration foundation**
-   - Run and inspect the current frontend build/lint checks.
-   - Review existing route protection and authentication/session behavior.
-   - Establish a shared Axios API client that all feature services can use, preserving the existing access-token and refresh-token behavior.
-   - Define shared API response/error handling and React Query key conventions.
+1. **Frontend build and lint verification**
+   - Run `npm run build` and `npm run lint` in the frontend and fix all reported issues.
 
-2. **Categories and course discovery**
-   - Connect category retrieval and course listing.
-   - Replace static course cards, search/filter, and pagination data with backend responses.
-   - Respect the backend authentication policy for course endpoints.
+2. **Browser testing**
+   - Check responsive layouts, navigation, route protection, loading/empty/error states, and form validation.
+   - Verify session restoration, token refresh, and logout behavior.
 
-3. **Course details and curriculum**
-   - Connect course details and lesson/section retrieval.
-   - Display real course information, instructor information, requirements, learning outcomes, and curriculum based on available API fields.
-   - Handle loading, empty, and error states.
+3. **Full student journey**
+   - Browse and filter courses, open course details, enroll in a free course or start a paid checkout, study lessons, and update progress.
 
-4. **Instructor course management**
-   - Connect create, edit, delete, and submit-for-review operations.
-   - Connect lesson creation/editing/deletion, section renaming, and ordering.
-   - Ensure instructor actions are limited to the instructor's own courses.
+4. **Full instructor journey**
+   - Create a course, add/edit/delete lessons, submit the course for review, and verify status changes after admin review.
 
-5. **Administrator features**
-   - Connect category management, user listing, and course review actions.
-   - Verify role-based route visibility in the UI while keeping backend authorization as the actual security boundary.
+5. **Full administrator journey**
+   - Review pending courses, approve/publish or reject with a reason.
+   - Build the broader Admin Dashboard for user and category management as a separate remaining feature.
 
-6. **Student enrollment and payments**
-   - Connect free enrollment and enrolled-course retrieval.
-   - Integrate the existing payment initiation/status experience.
-   - Decide and implement a safe local/mock payment flow for demonstrative paid-course testing if the external Paymob test flow remains unavailable. Never trust a client-side success flag to grant enrollment.
+6. **Paymob end-to-end verification**
+   - Complete a test checkout, receive the provider callback, validate HMAC, confirm payment status, and verify enrollment is granted only after verified success.
+   - If provider access is unavailable, add a safe backend-controlled mock payment adapter for local demonstration; never trust a client-side success flag.
 
-7. **Course player and learning progress**
-   - Connect lesson content and navigation.
-   - Connect lesson completion updates and course progress retrieval.
-   - Display accurate progress percentages and completed lessons.
-
-8. **Frontend and full-application manual testing**
-   - Test forms, validation messages, loading/error/empty states, navigation, session restoration, refresh, and logout.
-   - Test complete student, instructor, and administrator journeys in the browser.
-   - Re-run relevant Postman requests after backend changes and resolve the known items listed above.
-
-9. **Final review**
-   - Review security, authorization, data exposure, error handling, and performance basics.
-   - Verify frontend/backend production builds and environment configuration.
-   - Update this README to reflect the final implemented and tested state.
-   - Reconsider whether a small number of automated tests for critical flows would add enough value to justify the time.
-
+7. **Final project review**
+   - Review authorization, error handling, data exposure, environment configuration, and user experience.
+   - Re-run relevant Postman regression checks and update this README with the exact tested status.
+   - Reconsider a small set of automated tests for critical flows.
 ## Available Scripts
 
 Run commands from the relevant backend/ or frontend/ directory.
