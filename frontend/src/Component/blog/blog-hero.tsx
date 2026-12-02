@@ -1,4 +1,4 @@
-import { Button } from "../ui/button";
+import { Link } from "react-router-dom";
 
 export function BlogHero() {
   return (
@@ -19,9 +19,9 @@ export function BlogHero() {
               eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
               enim ad minim veniam, quis nostrud exercitation.
             </p>
-            <Button className="mt-6 bg-[#49BBBD] hover:bg-[#3da9ab] active:scale-95 text-white px-8 rounded-full font-medium transition-all">
-              Start learning now
-            </Button>
+            <Link to="/courses" className="mt-6 inline-flex rounded-full bg-[#49BBBD] px-8 py-3 font-medium text-white transition-all hover:bg-[#3da9ab] active:scale-95">
+              Explore courses
+            </Link>
           </div>
 
           {/* Right Image — fixed: added w-full h-full to img */}
