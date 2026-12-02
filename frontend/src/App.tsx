@@ -41,8 +41,10 @@ const App = () => {
             <Route path="/home" element={<Home />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:slug" element={<CourseDetailPage />} />
-            <Route path="/learn/:courseId" element={<CourseViewPage />} />
-            <Route path="/checkout/:courseId" element={<CheckoutPage />} />
+            <Route element={<RoleRoute user={user} allowedRoles={["student"]} />}>
+              <Route path="/learn/:courseId" element={<CourseViewPage />} />
+              <Route path="/checkout/:courseId" element={<CheckoutPage />} />
+            </Route>
             <Route path="/search" element={<Search />} />
             <Route element={<RoleRoute user={user} allowedRoles={["instructor"]} />}>
               <Route path="/instructor" element={<InstructorDashboardPage />} />
