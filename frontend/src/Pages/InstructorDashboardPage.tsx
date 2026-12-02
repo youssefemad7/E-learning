@@ -19,8 +19,8 @@ import { useReorderLessons } from "../features/Lessons/useReorderLessons";
 import type { CreateCoursePayload, CourseLevel } from "../services/ApiCourses";
 
 type CategoryNode = { _id: string; name: string; children?: CategoryNode[] };
-type CurriculumLesson = { id: string; title: string; description: string; duration: number; videoUrl: string; isPreview: boolean };
-type CurriculumSection = { name: string; lessons: CurriculumLesson[] };
+type CurriculumLesson = { id: string; title: string; duration: number; isPreview: boolean };
+type CurriculumSection = { name: string; sectionOrder: number; lessons: CurriculumLesson[] };
 
 function flatten(nodes: CategoryNode[]): CategoryNode[] {
   return nodes.flatMap((node) => [node, ...flatten(node.children ?? [])]);
