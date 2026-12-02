@@ -50,6 +50,8 @@ export default function Navbar() {
           <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
           {user?.role === "instructor" && <NavLink to="/instructor" className={navLinkClass}>Instructor dashboard</NavLink>}
           {user?.role === "admin" && <NavLink to="/admin/users" className={navLinkClass}>User directory</NavLink>}
+            {user?.role === "admin" && <NavLink to="/admin/categories" className={navLinkClass}>Categories</NavLink>}
+          {user?.role === "admin" && <NavLink to="/admin/categories" className={navLinkClass}>Categories</NavLink>}
           {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>}
         </div>
 
