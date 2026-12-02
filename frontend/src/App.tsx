@@ -14,6 +14,7 @@ import CourseDetailPage from "./Pages/CourseDetailPage";
 import CourseViewPage from "./Pages/CourseViewPage";
 import InstructorDashboardPage from "./Pages/InstructorDashboardPage";
 import AdminReviewPage from "./Pages/AdminReviewPage";
+import AdminUsersPage from "./Pages/AdminUsersPage";
 import MeetingPage from "./Pages/MeetingPage";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
@@ -55,6 +56,7 @@ const App = () => {
               <Route path="/instructor" element={<InstructorDashboardPage />} />
             </Route>
             <Route element={<RoleRoute user={user} allowedRoles={["admin"]} />}>
+              <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/admin/reviews" element={<AdminReviewPage />} />
             </Route>
           </Route>
