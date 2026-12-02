@@ -13,7 +13,7 @@ export default function CourseDetailPage() {
   const { user } = useRestoreSession();
   const { data: course, isPending, isError } = useCourseBySlug(slug);
   const { data: curriculum } = useCourseLessons(course?._id ?? "");
-  const { data: isEnrolled, isPending: checkingEnrollment } = useCheckEnrollment(course?._id ?? "");
+  const { data: isEnrolled, isPending: checkingEnrollment } = useCheckEnrollment(user?.role === "student" ? course?._id ?? "" : "");
   const { enroll, isPending: enrolling } = useEnroll();
 
   if (isPending) return <div className="min-h-screen grid place-items-center">Loading course...</div>;
@@ -63,7 +63,7 @@ export default function CourseDetailPage() {
             <div className="aspect-video rounded-xl overflow-hidden bg-muted mb-5">{course.thumbnail ? <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" /> : <div className="h-full grid place-items-center text-muted-foreground">Course preview</div>}</div>
             <p className="text-3xl font-bold text-[#2D3E50]">{course.price === 0 ? "Free" : \`EGP \${course.price.toLocaleString("en-EG")}\`}</p>
             <p className="text-xs text-muted-foreground mt-2">One-time course access</p>
-            <button disabled={checkingEnrollment || enrolling} onClick={handlePrimaryAction} className="w-full mt-6 rounded-xl bg-[#49BBBD] hover:bg-[#3da9ab] disabled:opacity-60 text-white font-semibold py-3">{checkingEnrollment || enrolling ? "Please wait..." : isEnrolled ? "Continue learning" : course.price === 0 ? "Enroll for free" : "Buy course"}</button>
+            {user?.role === "student" ? <button disabled={checkingEnrollment || enrolling} onClick={handlePrimaryAction} className="w-full mt-6 rounded-xl bg-[#49BBBD] hover:bg-[#3da9ab] disabled:opacity-60 text-white font-semibold py-3">{checkingEnrollment || enrolling ? "Please wait..." : isEnrolled ? "Continue learning" : course.price === 0 ? "Enroll for free" : "Buy course"}</button> : <p className="mt-6 text-center text-sm text-muted-foreground">Student enrollment is required to purchase this course.</p>}
             {user?.role === "instructor" && <Link to="/instructor" className="block text-center text-sm text-[#159b9d] mt-4">Manage your courses</Link>}
             <div className="border-t border-border mt-6 pt-5 space-y-2 text-sm text-muted-foreground"><p>✓ Lifetime access after enrollment</p><p>✓ Learn at your own pace</p><p>✓ Track your learning progress</p></div>
           </aside>
