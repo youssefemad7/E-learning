@@ -1,77 +1,62 @@
 import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
-import { PaymentMethodSelector } from "../Component/Checkout/Paymentmethodselector";
-import { CardDetailsForm } from "../Component/Checkout/Carddetailsform";
-import { OrderSummary } from "../Component/Checkout/Ordersummary";
-import { OffersSection } from "../Component/Checkout/Offerssection";
-
-const cartItems = [
-  {
-    id: "1",
-    title: "Adipiscing elit, sed do eiusmod tempor",
-    description: "Lorem ipsum dollar sit amet...",
-    price: 24.69,
-    image:
-      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=200&h=150&fit=crop",
-  },
-  {
-    id: "2",
-    title: "Sed do eiusmod tempor adipiscing elit",
-    description: "Lorem ipsum dollar sit amet...",
-    price: 24.69,
-    image:
-      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&h=150&fit=crop",
-  },
-];
+import { useCourse } from "../features/Courses/useCourse";
+import { useCreatePayment } from "../features/Payments/useCreatePayment";
 
 export default function CheckoutPage() {
-  const [selectedPayment, setSelectedPayment] = useState("visa");
-  const [saveInfo, setSaveInfo] = useState(false);
+  const { courseId = "" } = useParams();
+  const navigate = useNavigate();
+  const { data: course, isPending } = useCourse(courseId);
+  const { createPayment, isPending: creating } = useCreatePayment();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
 
-  const handleConfirmPayment = () => {
-    // TODO: integrate payment API here
-    console.log("Payment confirmed:", { selectedPayment, saveInfo });
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    createPayment({ courseId, payload: { firstName: firstName.trim(), lastName: lastName.trim(), phoneNumber: phoneNumber.trim() } }, {
+      onSuccess: (result) => {
+        if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
+      },
+    });
   };
+
+  if (isPending) return <div className="min-h-screen grid place-items-center">Preparing checkout...</div>;
+  if (!course) return <div className="min-h-screen grid place-items-center">Course not found.</div>;
+  if (course.price <= 0) return <div className="min-h-screen grid place-items-center"><div className="text-center"><p>This course is free and does not require payment.</p><Link to={\`/courses/\${course.slug}\`} className="text-[#159b9d] mt-3 inline-block">Return to course</Link></div></div>;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
-
-      <main className="flex-1 py-8 lg:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Page Heading */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-[#2D3E50]">Checkout</h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Complete your purchase securely below
-            </p>
+      <main className="flex-1 py-10 lg:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <Link to={\`/courses/\${course.slug}\`} className="text-sm text-[#159b9d]">← Back to course</Link>
+          <h1 className="text-3xl font-bold text-[#2D3E50] mt-5">Secure checkout</h1>
+          <p className="text-muted-foreground mt-2">Your payment will be completed on Paymob's secure hosted checkout page.</p>
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 mt-8 items-start">
+            <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-card p-6 lg:p-8 space-y-5">
+              <h2 className="text-xl font-semibold">Billing information</h2>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <label className="text-sm font-medium">First name<input required autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" /></label>
+                <label className="text-sm font-medium">Last name<input required autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" /></label>
+              </div>
+              <label className="text-sm font-medium block">Egyptian phone number<input required type="tel" autoComplete="tel" placeholder="01xxxxxxxxx" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" /></label>
+              <div className="rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground">Card details are entered on Paymob's hosted page. This application does not collect or store your card number or CVC.</div>
+              <button type="submit" disabled={creating} className="w-full rounded-xl bg-[#49BBBD] hover:bg-[#3da9ab] text-white font-semibold py-3 disabled:opacity-60">{creating ? "Creating payment..." : "Continue to Paymob"}</button>
+            </form>
+            <aside className="rounded-2xl border border-border bg-card p-6">
+              <h2 className="text-lg font-bold mb-4">Order summary</h2>
+              <div className="aspect-video rounded-xl overflow-hidden bg-muted mb-4">{course.thumbnail && <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />}</div>
+              <h3 className="font-semibold">{course.title}</h3>
+              <p className="text-sm text-muted-foreground mt-2 capitalize">{course.level} level</p>
+              <div className="border-t border-border mt-5 pt-5 flex justify-between items-center"><span className="text-muted-foreground">Total</span><strong className="text-2xl text-[#2D3E50]">EGP {course.price.toLocaleString("en-EG")}</strong></div>
+              <p className="text-xs text-muted-foreground mt-4">Payment status and course enrollment are confirmed by the backend callback after Paymob reports a successful transaction.</p>
+            </aside>
           </div>
-
-          {/* Main 2-column Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-8 items-start">
-            {/* Left: Checkout Form */}
-            <div className="bg-card rounded-2xl border border-border p-6 lg:p-8 shadow-sm">
-              <PaymentMethodSelector
-                selected={selectedPayment}
-                onSelect={setSelectedPayment}
-              />
-              <CardDetailsForm
-                saveInfo={saveInfo}
-                onSaveInfoChange={setSaveInfo}
-                onSubmit={handleConfirmPayment}
-              />
-            </div>
-
-            {/* Right: Order Summary */}
-            <OrderSummary cartItems={cartItems} discount={0} tax={5} />
-          </div>
-
-          {/* Offers Section */}
-          <OffersSection onSeeAll={() => console.log("See all offers")} />
         </div>
       </main>
-
       <Footer />
     </div>
   );
