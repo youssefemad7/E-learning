@@ -68,7 +68,7 @@ function BlogCard({ post }: { post: BlogPost }) {
           {post.excerpt}
         </p>
         <Link
-          to="#"
+          to="/blogdetail"
           className="inline-flex items-center gap-2 text-[#00CBB8] font-medium text-sm hover:gap-3 transition-all duration-200 mt-auto"
         >
           Read More
