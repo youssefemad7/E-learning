@@ -22,12 +22,26 @@ export default function AdminCategoriesPage() {
   const handleCreate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     create(
-      { name: name.trim(), description: description.trim(), parentCategory: parentCategory || null },
-      { onSuccess: () => { setName(""); setDescription(""); setParentCategory(""); } },
+      {
+        name: name.trim(),
+        description: description.trim(),
+        parentCategory: parentCategory || null,
+      },
+      {
+        onSuccess: () => {
+          setName("");
+          setDescription("");
+          setParentCategory("");
+        },
+      },
     );
   };
 
-  const startEditing = (categoryId: string, currentName: string, currentDescription: string) => {
+  const startEditing = (
+    categoryId: string,
+    currentName: string,
+    currentDescription: string,
+  ) => {
     setEditingId(categoryId);
     setEditingName(currentName);
     setEditingDescription(currentDescription);
@@ -36,7 +50,13 @@ export default function AdminCategoriesPage() {
   const saveEdit = (categoryId: string) => {
     if (!editingName.trim() || !editingDescription.trim()) return;
     update(
-      { id: categoryId, payload: { name: editingName.trim(), description: editingDescription.trim() } },
+      {
+        id: categoryId,
+        payload: {
+          name: editingName.trim(),
+          description: editingDescription.trim(),
+        },
+      },
       { onSuccess: () => setEditingId("") },
     );
   };
@@ -47,8 +67,12 @@ export default function AdminCategoriesPage() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8">
           <p className="text-sm font-semibold text-[#159b9d]">Administration</p>
-          <h1 className="mt-1 text-3xl font-bold text-[#2D3E50]">Category management</h1>
-          <p className="mt-2 text-muted-foreground">Create, edit, and organize the categories used by published courses.</p>
+          <h1 className="mt-1 text-3xl font-bold text-[#2D3E50]">
+            Category management
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            Create, edit, and organize the categories used by published courses.
+          </p>
         </div>
 
         <div className="grid items-start gap-8 lg:grid-cols-[360px_1fr]">
@@ -57,20 +81,44 @@ export default function AdminCategoriesPage() {
             <form onSubmit={handleCreate} className="space-y-4">
               <label className="block text-sm font-medium">
                 Category name
-                <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" />
+                <input
+                  required
+                  maxLength={100}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3"
+                />
               </label>
               <label className="block text-sm font-medium">
                 Description
-                <textarea required rows={4} value={description} onChange={(event) => setDescription(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" />
+                <textarea
+                  required
+                  rows={4}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3"
+                />
               </label>
               <label className="block text-sm font-medium">
                 Parent category
-                <select value={parentCategory} onChange={(event) => setParentCategory(event.target.value)} className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3">
+                <select
+                  value={parentCategory}
+                  onChange={(event) => setParentCategory(event.target.value)}
+                  className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3"
+                >
                   <option value="">No parent (root category)</option>
-                  {categories.map((category) => <option key={category._id} value={category._id}>{category.name}</option>)}
+                  {categories.map((category) => (
+                    <option key={category._id} value={category._id}>
+                      {category.name}
+                    </option>
+                  ))}
                 </select>
               </label>
-              <button type="submit" disabled={creating || !name.trim() || !description.trim()} className="w-full rounded-lg bg-[#49BBBD] py-3 font-semibold text-white hover:bg-[#3da9ab] disabled:opacity-50">
+              <button
+                type="submit"
+                disabled={creating || !name.trim() || !description.trim()}
+                className="w-full rounded-lg bg-[#49BBBD] py-3 font-semibold text-white hover:bg-[#3da9ab] disabled:opacity-50"
+              >
                 {creating ? "Creating..." : "Create category"}
               </button>
             </form>
@@ -80,32 +128,117 @@ export default function AdminCategoriesPage() {
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold">Existing categories</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{categories.length} categories</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {categories.length} categories
+                </p>
               </div>
             </div>
-            {isPending ? <p className="py-8 text-center text-muted-foreground">Loading categories...</p> : isError ? <p role="alert" className="py-8 text-center text-red-600">Unable to load categories.</p> : categories.length === 0 ? <p className="py-8 text-center text-muted-foreground">No categories have been created yet.</p> : (
+            {isPending ? (
+              <p className="py-8 text-center text-muted-foreground">
+                Loading categories...
+              </p>
+            ) : isError ? (
+              <p role="alert" className="py-8 text-center text-red-600">
+                Unable to load categories.
+              </p>
+            ) : categories.length === 0 ? (
+              <p className="py-8 text-center text-muted-foreground">
+                No categories have been created yet.
+              </p>
+            ) : (
               <div className="space-y-3">
                 {categories.map((category) => (
-                  <article key={category._id} className="rounded-xl border border-border p-4">
+                  <article
+                    key={category._id}
+                    className="rounded-xl border border-border p-4"
+                  >
                     {editingId === category._id ? (
                       <div className="space-y-3">
-                        <label className="block text-sm font-medium">Name<input value={editingName} onChange={(event) => setEditingName(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background p-3" /></label>
-                        <label className="block text-sm font-medium">Description<textarea rows={2} value={editingDescription} onChange={(event) => setEditingDescription(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background p-3" /></label>
+                        <label className="block text-sm font-medium">
+                          Name
+                          <input
+                            value={editingName}
+                            onChange={(event) =>
+                              setEditingName(event.target.value)
+                            }
+                            className="mt-1 w-full rounded-lg border border-border bg-background p-3"
+                          />
+                        </label>
+                        <label className="block text-sm font-medium">
+                          Description
+                          <textarea
+                            rows={2}
+                            value={editingDescription}
+                            onChange={(event) =>
+                              setEditingDescription(event.target.value)
+                            }
+                            className="mt-1 w-full rounded-lg border border-border bg-background p-3"
+                          />
+                        </label>
                         <div className="flex flex-wrap justify-end gap-2">
-                          <button type="button" onClick={() => setEditingId("")} className="rounded-lg border border-border px-4 py-2 text-sm">Cancel</button>
-                          <button type="button" disabled={updating || !editingName.trim() || !editingDescription.trim()} onClick={() => saveEdit(category._id)} className="rounded-lg bg-[#49BBBD] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{updating ? "Saving..." : "Save changes"}</button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingId("")}
+                            className="rounded-lg border border-border px-4 py-2 text-sm"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={
+                              updating ||
+                              !editingName.trim() ||
+                              !editingDescription.trim()
+                            }
+                            onClick={() => saveEdit(category._id)}
+                            className="rounded-lg bg-[#49BBBD] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                          >
+                            {updating ? "Saving..." : "Save changes"}
+                          </button>
                         </div>
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-semibold text-[#2D3E50]">{category.name}</h3>
-                          <p className="mt-1 text-sm text-muted-foreground">{category.description || "No description"}</p>
-                          <p className="mt-2 break-all text-xs text-muted-foreground">Slug: {category.slug}</p>
+                          <h3 className="font-semibold text-[#2D3E50]">
+                            {category.name}
+                          </h3>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {category.description || "No description"}
+                          </p>
+                          <p className="mt-2 break-all text-xs text-muted-foreground">
+                            Slug: {category.slug}
+                          </p>
                         </div>
                         <div className="flex shrink-0 gap-2">
-                          <button type="button" onClick={() => startEditing(category._id, category.name, category.description ?? "")} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold">Edit</button>
-                          <button type="button" disabled={deleting} onClick={() => { if (window.confirm(`Delete category "${category.name}"?`)) remove(category._id); }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-50">Delete</button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              startEditing(
+                                category._id,
+                                category.name,
+                                category.description ?? "",
+                              )
+                            }
+                            className="rounded-lg border border-border px-3 py-2 text-xs font-semibold"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deleting}
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  `Delete category "${category.name}"?`,
+                                )
+                              )
+                                remove(category._id);
+                            }}
+                            className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-50"
+                          >
+                            Delete
+                          </button>
                         </div>
                       </div>
                     )}
@@ -113,7 +246,10 @@ export default function AdminCategoriesPage() {
                 ))}
               </div>
             )}
-            <p className="mt-5 text-xs text-muted-foreground">The backend remains responsible for preventing deletion of categories that are still in use or have child categories.</p>
+            <p className="mt-5 text-xs text-muted-foreground">
+              The backend remains responsible for preventing deletion of
+              categories that are still in use or have child categories.
+            </p>
           </section>
         </div>
       </main>

@@ -10,7 +10,7 @@ export default function Component() {
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
   const [searchValue, setSearchValue] = React.useState(
-    new URLSearchParams(location.search).get("q") ?? ""
+    new URLSearchParams(location.search).get("q") ?? "",
   );
   const { logoutUser, isLoggingOut } = useLogout();
   const { user } = useRestoreSession();
@@ -35,7 +35,11 @@ export default function Component() {
     <nav
       className={`relative z-40 flex w-full items-center justify-between gap-4 border-b border-none px-4 py-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 ${location.pathname === "/home" ? "bg-[#00CBB8]" : "bg-[#FFFFFF]"}`}
     >
-      <Link to="/home" onClick={() => setOpen(false)} className="relative flex shrink-0 items-center">
+      <Link
+        to="/home"
+        onClick={() => setOpen(false)}
+        className="relative flex shrink-0 items-center"
+      >
         <FontAwesomeIcon
           icon={faSquare}
           className="absolute -left-3 -top-2 rotate-45 text-[#00FFF0] sm:-left-5"
@@ -46,17 +50,34 @@ export default function Component() {
 
       {/* Original desktop navigation, shown when there is enough room */}
       <div className="hidden xl:flex xl:flex-1 xl:items-center xl:justify-center xl:gap-6 2xl:gap-8">
-        <Link to="/home" className={linkClass("/home")}>Home</Link>
-        <Link to="/courses" className={linkClass("/courses")}>Courses</Link>
-        <Link to="/blog" className={linkClass("/blog")}>Blog</Link>
+        <Link to="/home" className={linkClass("/home")}>
+          Home
+        </Link>
+        <Link to="/courses" className={linkClass("/courses")}>
+          Courses
+        </Link>
+        <Link to="/blog" className={linkClass("/blog")}>
+          Blog
+        </Link>
         {user?.role === "instructor" && (
-          <Link to="/instructor" className={linkClass("/instructor")}>Instructor Dashboard</Link>
+          <Link to="/instructor" className={linkClass("/instructor")}>
+            Instructor Dashboard
+          </Link>
         )}
         {user?.role === "admin" && (
           <>
-            <Link to="/admin/users" className={linkClass("/admin/users")}>Users</Link>
-            <Link to="/admin/categories" className={linkClass("/admin/categories")}>Categories</Link>
-            <Link to="/admin/reviews" className={linkClass("/admin/reviews")}>Course Reviews</Link>
+            <Link to="/admin/users" className={linkClass("/admin/users")}>
+              Users
+            </Link>
+            <Link
+              to="/admin/categories"
+              className={linkClass("/admin/categories")}
+            >
+              Categories
+            </Link>
+            <Link to="/admin/reviews" className={linkClass("/admin/reviews")}>
+              Course Reviews
+            </Link>
           </>
         )}
       </div>
@@ -74,10 +95,32 @@ export default function Component() {
             placeholder="Search courses"
             aria-label="Search courses"
           />
-          <button type="submit" aria-label="Search" className="shrink-0 text-gray-500">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M10.836 10.615 15 14.695" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M9.141 11.738c2.729-1.136 4.001-4.224 2.841-6.898S7.67.921 4.942 2.057C2.211 3.193.94 6.281 2.1 8.955s4.312 3.92 7.041 2.783" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          <button
+            type="submit"
+            aria-label="Search"
+            className="shrink-0 text-gray-500"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10.836 10.615 15 14.695"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M9.141 11.738c2.729-1.136 4.001-4.224 2.841-6.898S7.67.921 4.942 2.057C2.211 3.193.94 6.281 2.1 8.955s4.312 3.92 7.041 2.783"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         </form>
@@ -89,7 +132,7 @@ export default function Component() {
         >
           {isLoggingOut ? "Logging out..." : "Logout"}
         </button>
-        <div className="max-w-40 truncate whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white">
+        <div className="max-w-40 truncate whitespace-nowrap rounded-full bg-indigo-500 px-3 py-2 text-white">
           Welcome {user?.name}
         </div>
       </div>
@@ -104,14 +147,38 @@ export default function Component() {
         className="inline-flex h-10 w-10 shrink-0 items-center justify-center xl:hidden"
       >
         {open ? (
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="m4 4 12 12M16 4 4 16" stroke="#426287" strokeWidth="1.8" strokeLinecap="round" />
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m4 4 12 12M16 4 4 16"
+              stroke="#426287"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
           </svg>
         ) : (
-          <svg width="21" height="15" viewBox="0 0 21 15" fill="none" aria-hidden="true">
+          <svg
+            width="21"
+            height="15"
+            viewBox="0 0 21 15"
+            fill="none"
+            aria-hidden="true"
+          >
             <rect width="21" height="1.5" rx=".75" fill="#426287" />
             <rect x="8" y="6" width="13" height="1.5" rx=".75" fill="#426287" />
-            <rect x="6" y="13" width="15" height="1.5" rx=".75" fill="#426287" />
+            <rect
+              x="6"
+              y="13"
+              width="15"
+              height="1.5"
+              rx=".75"
+              fill="#426287"
+            />
           </svg>
         )}
       </button>
@@ -121,20 +188,65 @@ export default function Component() {
           id="navbar-mobile-menu"
           className="absolute left-0 right-0 top-full flex flex-col items-start gap-4 border-t border-gray-100 bg-white px-5 py-5 text-sm shadow-md xl:hidden"
         >
-          <Link to="/home" onClick={() => setOpen(false)} className={linkClass("/home")}>Home</Link>
-          <Link to="/courses" onClick={() => setOpen(false)} className={linkClass("/courses")}>Courses</Link>
-          <Link to="/blog" onClick={() => setOpen(false)} className={linkClass("/blog")}>Blog</Link>
+          <Link
+            to="/home"
+            onClick={() => setOpen(false)}
+            className={linkClass("/home")}
+          >
+            Home
+          </Link>
+          <Link
+            to="/courses"
+            onClick={() => setOpen(false)}
+            className={linkClass("/courses")}
+          >
+            Courses
+          </Link>
+          <Link
+            to="/blog"
+            onClick={() => setOpen(false)}
+            className={linkClass("/blog")}
+          >
+            Blog
+          </Link>
           {user?.role === "instructor" && (
-            <Link to="/instructor" onClick={() => setOpen(false)} className={linkClass("/instructor")}>Instructor Dashboard</Link>
+            <Link
+              to="/instructor"
+              onClick={() => setOpen(false)}
+              className={linkClass("/instructor")}
+            >
+              Instructor Dashboard
+            </Link>
           )}
           {user?.role === "admin" && (
             <>
-              <Link to="/admin/users" onClick={() => setOpen(false)} className={linkClass("/admin/users")}>Users</Link>
-              <Link to="/admin/categories" onClick={() => setOpen(false)} className={linkClass("/admin/categories")}>Categories</Link>
-              <Link to="/admin/reviews" onClick={() => setOpen(false)} className={linkClass("/admin/reviews")}>Course Reviews</Link>
+              <Link
+                to="/admin/users"
+                onClick={() => setOpen(false)}
+                className={linkClass("/admin/users")}
+              >
+                Users
+              </Link>
+              <Link
+                to="/admin/categories"
+                onClick={() => setOpen(false)}
+                className={linkClass("/admin/categories")}
+              >
+                Categories
+              </Link>
+              <Link
+                to="/admin/reviews"
+                onClick={() => setOpen(false)}
+                className={linkClass("/admin/reviews")}
+              >
+                Course Reviews
+              </Link>
             </>
           )}
-          <form onSubmit={handleSearch} className="flex w-full max-w-sm items-center gap-2 rounded-full border border-gray-300 px-3">
+          <form
+            onSubmit={handleSearch}
+            className="flex w-full max-w-sm items-center gap-2 rounded-full border border-gray-300 px-3"
+          >
             <input
               className="min-w-0 w-full border-none bg-transparent py-2 outline-none placeholder-gray-500"
               type="search"
@@ -143,10 +255,32 @@ export default function Component() {
               placeholder="Search courses"
               aria-label="Search courses"
             />
-            <button type="submit" aria-label="Search" className="shrink-0 text-gray-500">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M10.836 10.615 15 14.695" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M9.141 11.738c2.729-1.136 4.001-4.224 2.841-6.898S7.67.921 4.942 2.057C2.211 3.193.94 6.281 2.1 8.955s4.312 3.92 7.041 2.783" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="shrink-0 text-gray-500"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M10.836 10.615 15 14.695"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M9.141 11.738c2.729-1.136 4.001-4.224 2.841-6.898S7.67.921 4.942 2.057C2.211 3.193.94 6.281 2.1 8.955s4.312 3.92 7.041 2.783"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
           </form>

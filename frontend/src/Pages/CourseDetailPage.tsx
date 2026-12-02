@@ -12,7 +12,11 @@ export default function CourseDetailPage() {
   const navigate = useNavigate();
   const { user } = useRestoreSession();
   const { data: course, isPending, isError } = useCourseBySlug(slug);
-  const { data: curriculum, isPending: curriculumPending, isError: curriculumError } = useCourseLessons(course?._id ?? "");
+  const {
+    data: curriculum,
+    isPending: curriculumPending,
+    isError: curriculumError,
+  } = useCourseLessons(course?._id ?? "");
   const {
     data: isEnrolled,
     isPending: checkingEnrollment,
@@ -123,7 +127,10 @@ export default function CourseDetailPage() {
               {curriculumPending ? (
                 <p className="text-muted-foreground">Loading curriculum...</p>
               ) : curriculumError ? (
-                <p role="alert" className="text-red-600">Unable to load the course curriculum. Please refresh and try again.</p>
+                <p role="alert" className="text-red-600">
+                  Unable to load the course curriculum. Please refresh and try
+                  again.
+                </p>
               ) : curriculum?.sections?.length ? (
                 <div className="space-y-3">
                   {curriculum.sections.map((section) => (
@@ -201,8 +208,15 @@ export default function CourseDetailPage() {
               </button>
             ) : !user ? (
               <div className="mt-6 space-y-3">
-                <p className="text-center text-sm text-muted-foreground">Sign in with a student account to enroll in this course.</p>
-                <Link to="/" className="block w-full rounded-xl bg-[#49BBBD] py-3 text-center font-semibold text-white hover:bg-[#3da9ab]">Log in to continue</Link>
+                <p className="text-center text-sm text-muted-foreground">
+                  Sign in with a student account to enroll in this course.
+                </p>
+                <Link
+                  to="/"
+                  className="block w-full rounded-xl bg-[#49BBBD] py-3 text-center font-semibold text-white hover:bg-[#3da9ab]"
+                >
+                  Log in to continue
+                </Link>
               </div>
             ) : (
               <p className="mt-6 text-center text-sm text-muted-foreground">

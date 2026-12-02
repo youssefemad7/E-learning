@@ -9,7 +9,11 @@ import { useCreatePayment } from "../features/Payments/useCreatePayment";
 export default function CheckoutPage() {
   const { courseId = "" } = useParams();
   const { data: course, isPending, isError: courseError } = useCourse(courseId);
-  const { createPayment, isPending: creating, isError: paymentError } = useCreatePayment();
+  const {
+    createPayment,
+    isPending: creating,
+    isError: paymentError,
+  } = useCreatePayment();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -43,8 +47,12 @@ export default function CheckoutPage() {
     return (
       <div className="grid min-h-screen place-items-center px-4 text-center">
         <div>
-          <p className="font-semibold text-red-600">Course details could not be loaded.</p>
-          <Link to="/courses" className="mt-3 inline-block text-[#159b9d]">Back to courses</Link>
+          <p className="font-semibold text-red-600">
+            Course details could not be loaded.
+          </p>
+          <Link to="/courses" className="mt-3 inline-block text-[#159b9d]">
+            Back to courses
+          </Link>
         </div>
       </div>
     );
@@ -125,7 +133,12 @@ export default function CheckoutPage() {
                 Card details are entered on Paymob's hosted page. This
                 application does not collect or store your card number or CVC.
               </div>
-              {paymentError && <p role="alert" className="text-sm text-red-600">We could not create your payment. Please check your details and try again.</p>}
+              {paymentError && (
+                <p role="alert" className="text-sm text-red-600">
+                  We could not create your payment. Please check your details
+                  and try again.
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={creating}
