@@ -71,7 +71,7 @@ export default function CourseDetailPage() {
                 {course.description}
               </p>
               <p className="text-sm text-white/70 mt-5">
-                Instructor ID: {course.instructor}
+                Instructor-led course
               </p>
             </div>
           </div>
