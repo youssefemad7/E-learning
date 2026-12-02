@@ -24,9 +24,8 @@ export default function CourseViewPage() {
   const activeLessonId = currentLessonId || allLessons[0]?.id || "";
   const { data: currentLesson, isPending: lessonPending, isError: lessonError } = useLesson(isEnrolled ? activeLessonId : "");
 
-  const progressByLesson = new Map((progress?.lessons ?? []).map((lesson) => [lesson._id, lesson]));
-  const selectedProgress = progressByLesson.get(activeLessonId);
-  const isCompleted = selectedProgress?.isCompleted ?? false;
+  const progressByLesson = new Map((progress?.lessons ?? []).map((lesson) => [lesson._id, lesson.isCompleted] as const));
+  const isCompleted = progressByLesson.get(activeLessonId) ?? false;
   const activeIndex = allLessons.findIndex((lesson) => lesson.id === activeLessonId);
 
   if (coursePending || curriculumPending || enrollmentPending || (isEnrolled && progressPending)) {
