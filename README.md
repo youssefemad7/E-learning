@@ -61,7 +61,7 @@ The following backend feature modules have been implemented:
 - The instructor workspace supports course creation/editing/deletion, submit-for-review/unpublish actions, lesson creation/editing/deletion, section renaming, and section/lesson reordering.
 - Admin screens include a read-only user directory, category CRUD, and a course review queue with approve/publish and reject-with-reason actions. User role changes, account suspension, and deletion are not available because the backend currently exposes only GET /user.
 - Checkout starts a backend payment and redirects to the returned Paymob hosted checkout URL. The frontend does not collect or store card details.
-- Role-protected routes and responsive role-specific navigation are in place. Legacy Search/CoursesPage, static Blog pages, calendar, meeting, and membership prototypes are archived under `frontend/src/not-used`; their old routes redirect to the course catalog. The Home page's feature copy now describes implemented course, curriculum, and progress workflows rather than unsupported live-class, quiz, attendance, or analytics features.
+- Role-protected routes and responsive role-specific navigation are in place. The static editorial Blog and BlogDetail UI have been restored as presentation-only pages; they do not call a Blog API or persist content. Legacy Search/CoursesPage, calendar, meeting, and membership prototypes remain archived under `frontend/src/not-used`; their old routes redirect to the course catalog. The Home page's feature copy now describes implemented course, curriculum, and progress workflows rather than unsupported live-class, quiz, attendance, or analytics features.
 
 ## Product Rules and Technical Decisions
 
@@ -115,7 +115,7 @@ These decisions are intentional and should be preserved during future developmen
     │   └── src/
     │       ├── Component/
     │       ├── features/
-    │       ├── Pages/       # Active routed pages
+    │       ├── Pages/       # Active routed pages, including the static Blog UI
     │       ├── not-used/    # Archived prototypes and pages without backend support
     │       ├── services/
     │       ├── App.tsx
@@ -220,7 +220,7 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The frontend integration work is on the `frontend/ui-completion` branch. The next phase is verification and finalization: run build/lint, test each role in a browser, complete full user journeys, and validate the Paymob callback flow.
+The frontend integration work is on the `frontend/ui-completion` branch. The Home page includes the restored static editorial Blog preview, and `/blog` plus `/blogdetail` are available as public, static UI pages. Blog content is sample front-end copy only: there is no Blog API, database persistence, author management, or publishing workflow. The next phase is verification and finalization: run build/lint, test each role in a browser, complete full user journeys, and validate the Paymob callback flow.
 
 1. **Frontend build and lint verification**
    - Run `npm run build` and `npm run lint` in the frontend and fix all reported issues.
