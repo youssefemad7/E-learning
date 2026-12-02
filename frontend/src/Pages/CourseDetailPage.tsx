@@ -1,263 +1,74 @@
-import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
-import { Classroom } from "../Component/landing/classroom";
-import { CourseCard } from "../Component/course/CourseCard";
-import { OfferCard } from "../Component/course/OfferCard";
-import { CourseHero } from "../Component/CourseDetailPage/Coursehero";
-import { CourseTabs } from "../Component/CourseDetailPage/Coursetabs";
-import { RatingSummary } from "../Component/CourseDetailPage/Ratingsummary";
-import { ReviewList } from "../Component/CourseDetailPage/Reviewlist";
-import { CoursePurchaseCard } from "../Component/CourseDetailPage/Coursepurchasecard";
-import { SectionHeader } from "../Component/CourseDetailPage/Sectionheader";
-
-// ─── Static Data ──────────────────────────────────────────────────────────────
-
-const tabs = ["Overview", "Curriculum", "Instructor", "Reviews"];
-
-const ratingBars = [
-  { stars: 5, percentage: 90 },
-  { stars: 4, percentage: 75 },
-  { stars: 3, percentage: 60 },
-  { stars: 2, percentage: 40 },
-  { stars: 1, percentage: 20 },
-];
-
-const reviews = [
-  {
-    name: "Lina",
-    avatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    rating: 5,
-    date: "3 months ago",
-    content:
-      "Class, launched less than a year ago by Blackboard co-founder Michael Chasen, integrates exclusively with Zoom for virtual classes and has raised $30 million in funding.",
-  },
-  {
-    name: "Lina",
-    avatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    rating: 5,
-    date: "3 months ago",
-    content:
-      "Class, launched less than a year ago by Blackboard co-founder Michael Chasen, integrates exclusively with Zoom for virtual classes and has raised $30 million in funding.",
-  },
-];
-
-const courseIncludes = [
-  { icon: "check" as const, text: "Money Back Guarantee" },
-  { icon: "check" as const, text: "Access on all devices" },
-  { icon: "file" as const, text: "Certification of completion" },
-  { icon: "file" as const, text: "32 Modules" },
-];
-
-const relatedCourses = [
-  {
-    id: "1",
-    title: "AWS Certified Solutions Architect",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    image:
-      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=300&fit=crop",
-    category: "Design",
-    duration: "3 Month",
-    price: 80,
-    originalPrice: 100,
-    instructor: {
-      name: "Lina",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    },
-  },
-  {
-    id: "2",
-    title: "AWS Certified Solutions Architect",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    image:
-      "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=300&fit=crop",
-    category: "Design",
-    duration: "3 Month",
-    price: 80,
-    originalPrice: 100,
-    instructor: {
-      name: "Lina",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    },
-  },
-  {
-    id: "3",
-    title: "AWS Certified Solutions Architect",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&h=300&fit=crop",
-    category: "Design",
-    duration: "3 Month",
-    price: 80,
-    originalPrice: 100,
-    instructor: {
-      name: "Lina",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    },
-  },
-  {
-    id: "4",
-    title: "AWS Certified Solutions Architect",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
-    image:
-      "https://images.unsplash.com/photo-1587440871875-191322ee64b0?w=400&h=300&fit=crop",
-    category: "Design",
-    duration: "3 Month",
-    price: 80,
-    originalPrice: 100,
-    instructor: {
-      name: "Lina",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    },
-  },
-];
-
-const offers = [
-  {
-    id: "1",
-    title: "Lorem ipsum dolor",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.",
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&h=500&fit=crop",
-    discount: "50%",
-  },
-  {
-    id: "2",
-    title: "Lorem ipsum dolor",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.",
-    image:
-      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=400&h=500&fit=crop",
-    discount: "10%",
-  },
-  {
-    id: "3",
-    title: "Lorem ipsum dolor",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.",
-    image:
-      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=500&fit=crop",
-    discount: "50%",
-  },
-];
-
-// ─── Sidebar JSX (reused in mobile & desktop) ─────────────────────────────────
-
-function Sidebar() {
-  return (
-    <CoursePurchaseCard
-      previewImage="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=250&fit=crop"
-      price={49.65}
-      originalPrice={99.99}
-      discountLabel="50% Off"
-      urgencyText="11 hours left at this price!"
-      includes={courseIncludes}
-      onBuy={() => console.log("Buy now clicked")}
-    />
-  );
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
+import { useCourseBySlug } from "../features/Courses/useCourseBySlug";
+import { useCourseLessons } from "../features/Lessons/useCourseLessons";
+import { useCheckEnrollment } from "../features/enrollments/useCheckEnrollment";
+import { useEnroll } from "../features/enrollments/useEnroll";
+import { useRestoreSession } from "../features/Auth/useRestoreSession";
 
 export default function CourseDetailPage() {
-  const [activeTab, setActiveTab] = useState(0);
+  const { slug = "" } = useParams();
+  const navigate = useNavigate();
+  const { user } = useRestoreSession();
+  const { data: course, isPending, isError } = useCourseBySlug(slug);
+  const { data: curriculum } = useCourseLessons(course?._id ?? "");
+  const { data: isEnrolled, isPending: checkingEnrollment } = useCheckEnrollment(course?._id ?? "");
+  const { enroll, isPending: enrolling } = useEnroll();
+
+  if (isPending) return <div className="min-h-screen grid place-items-center">Loading course...</div>;
+  if (isError || !course) return <div className="min-h-screen grid place-items-center"><div className="text-center"><p className="text-red-600 mb-4">Course could not be loaded.</p><Link to="/courses" className="text-[#159b9d] font-semibold">Back to courses</Link></div></div>;
+
+  const handlePrimaryAction = () => {
+    if (isEnrolled) {
+      navigate(\`/learn/\${course._id}\`);
+    } else if (course.price === 0) {
+      enroll(course._id, { onSuccess: () => navigate(\`/learn/\${course._id}\`) });
+    } else {
+      navigate(\`/checkout/\${course._id}\`);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-
-      {/* ── Hero section ──
-          On lg+: position:relative so the sidebar can anchor to it.
-          The sidebar sits absolute at bottom-right, sticking out ~50% below.
-      */}
-      <div className="relative">
-        <CourseHero
-          imageUrl="https://images.unsplash.com/photo-1552664730-d307ca884978?w=1600&h=400&fit=crop"
-          alt="Course hero"
-        />
-
-        {/* Desktop sidebar – anchored to bottom-right of hero */}
-        <div className="hidden lg:block absolute -bottom-40 right-0 w-full pointer-events-none">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex justify-end">
-            <div className="w-80 xl:w-96 translate-y-1/2 pointer-events-auto">
-              <Sidebar />
+      <main className="flex-1">
+        <section className="bg-[#2D3E50] text-white py-12 lg:py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Link to="/courses" className="text-sm text-white/70 hover:text-white">← All courses</Link>
+            <div className="max-w-3xl mt-8">
+              <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs capitalize">{course.level}</span>
+              <h1 className="text-3xl lg:text-5xl font-bold mt-4">{course.title}</h1>
+              <p className="text-white/80 mt-5 leading-7">{course.description}</p>
+              <p className="text-sm text-white/70 mt-5">Instructor ID: {course.instructor}</p>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ── Main Content ──
-          On lg+: the right column is a spacer that matches the sidebar width.
-          lg:pt-[calc()] pushes content down so it doesn't hide under the sidebar.
-      */}
-      <section className="flex-1 py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row gap-8 items-start">
-            {/* ── Left Column ── */}
-            <div className="w-full lg:flex-1 space-y-6">
-              {/* Mobile/tablet sidebar – in normal flow above tabs */}
-              <div className="lg:hidden">
-                <Sidebar />
-              </div>
-
-              <CourseTabs
-                tabs={tabs}
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-              />
-
-              <RatingSummary
-                score={4}
-                maxScore={5}
-                label="Top Rating"
-                ratingBars={ratingBars}
-              />
-
-              <ReviewList reviews={reviews} />
-
-              {/* Marketing Articles */}
-            </div>
-
-            {/* ── Right spacer (desktop only) – keeps layout width ── */}
-            <div className="hidden lg:block w-80 xl:w-96 shrink-0" />
+        </section>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10">
+          <div className="space-y-10">
+            <section>
+              <h2 className="text-2xl font-bold text-[#2D3E50] mb-4">What you'll learn</h2>
+              {course.learningOutcomes?.length ? <ul className="grid sm:grid-cols-2 gap-3">{course.learningOutcomes.map((item, index) => <li key={index} className="flex gap-2 text-sm text-muted-foreground"><span className="text-[#159b9d]">✓</span>{item}</li>)}</ul> : <p className="text-muted-foreground">Learning outcomes will be added by the instructor.</p>}
+            </section>
+            <section>
+              <h2 className="text-2xl font-bold text-[#2D3E50] mb-4">Requirements</h2>
+              {course.requirements?.length ? <ul className="list-disc pl-5 space-y-2 text-muted-foreground">{course.requirements.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p className="text-muted-foreground">No prerequisites specified.</p>}
+            </section>
+            <section>
+              <h2 className="text-2xl font-bold text-[#2D3E50] mb-4">Course curriculum</h2>
+              {curriculum?.sections?.length ? <div className="space-y-3">{curriculum.sections.map((section) => <div key={section.name} className="border border-border rounded-xl p-5"><div className="flex justify-between gap-3 mb-3"><h3 className="font-semibold">{section.name}</h3><span className="text-xs text-muted-foreground">{section.lessons.length} lessons</span></div><div className="space-y-2">{section.lessons.map((lesson) => <div key={lesson.id} className="flex items-center justify-between text-sm py-2 border-t border-border"><span>{lesson.title}</span><span className="text-xs text-muted-foreground">{lesson.isPreview ? "Free preview" : "Lesson"} · {lesson.duration} min</span></div>)}</div></div>)}</div> : <p className="text-muted-foreground">Curriculum is not available yet.</p>}
+            </section>
           </div>
-          <div className="mt-20">
-            <SectionHeader
-              title="Marketing Articles"
-              onSeeAll={() => console.log("See all articles")}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              {relatedCourses.map((course) => (
-                <CourseCard key={course.id} {...course} />
-              ))}
-            </div>
-          </div>
-          <Classroom />
+          <aside className="lg:sticky lg:top-6 h-fit rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <div className="aspect-video rounded-xl overflow-hidden bg-muted mb-5">{course.thumbnail ? <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" /> : <div className="h-full grid place-items-center text-muted-foreground">Course preview</div>}</div>
+            <p className="text-3xl font-bold text-[#2D3E50]">{course.price === 0 ? "Free" : \`EGP \${course.price.toLocaleString("en-EG")}\`}</p>
+            <p className="text-xs text-muted-foreground mt-2">One-time course access</p>
+            <button disabled={checkingEnrollment || enrolling} onClick={handlePrimaryAction} className="w-full mt-6 rounded-xl bg-[#49BBBD] hover:bg-[#3da9ab] disabled:opacity-60 text-white font-semibold py-3">{checkingEnrollment || enrolling ? "Please wait..." : isEnrolled ? "Continue learning" : course.price === 0 ? "Enroll for free" : "Buy course"}</button>
+            {user?.role === "instructor" && <Link to="/instructor" className="block text-center text-sm text-[#159b9d] mt-4">Manage your courses</Link>}
+            <div className="border-t border-border mt-6 pt-5 space-y-2 text-sm text-muted-foreground"><p>✓ Lifetime access after enrollment</p><p>✓ Learn at your own pace</p><p>✓ Track your learning progress</p></div>
+          </aside>
         </div>
-      </section>
-
-      {/* Offers Section */}
-      <section className="py-12 lg:py-16 bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            title="Top Education Offers & Deals"
-            onSeeAll={() => console.log("See all offers")}
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {offers.map((offer) => (
-              <OfferCard key={offer.id} {...offer} />
-            ))}
-          </div>
-        </div>
-      </section>
-
+      </main>
       <Footer />
     </div>
   );
