@@ -6,21 +6,16 @@ import ProtectedRoute from "./Component/auth/ProtectedRoute";
 import Home from "./Pages/Home";
 import Courses from "./Pages/Courses";
 import Blog from "./Pages/Blog";
-import CourseCalendar1 from "./Pages/CourseCalendar1";
-import CourseCalendar2 from "./Pages/CourseCalendar2";
 import CheckoutPage from "./Pages/CheckoutPage";
-import CourseCalendarPage from "./Pages/CourseCalendarPage";
 import CourseDetailPage from "./Pages/CourseDetailPage";
 import CourseViewPage from "./Pages/CourseViewPage";
 import InstructorDashboardPage from "./Pages/InstructorDashboardPage";
 import AdminReviewPage from "./Pages/AdminReviewPage";
 import AdminUsersPage from "./Pages/AdminUsersPage";
 import AdminCategoriesPage from "./Pages/AdminCategoriesPage";
-import MeetingPage from "./Pages/MeetingPage";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
 import BlogDetail from "./Pages/BlogDetail";
-import MemberShip from "./Pages/MemberShip";
 
 type Role = "student" | "instructor" | "admin";
 function RoleRoute({ user, allowedRoles }: { user: { role: Role } | null; allowedRoles: Role[] }) {
@@ -40,7 +35,7 @@ const App = () => {
           <Route path="/register" element={user ? <Navigate to="/home" replace /> : <Register />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blogdetail" element={<BlogDetail />} />
-          <Route path="/membership" element={<MemberShip />} />
+          <Route path="/membership" element={<Navigate to="/courses" replace />} />
           <Route path="/search" element={<Navigate to="/courses" replace />} />
           <Route path="/coursespage" element={<Navigate to="/courses" replace />} />
 
@@ -62,10 +57,11 @@ const App = () => {
             </Route>
           </Route>
 
-          <Route path="/coursecalendar1" element={<CourseCalendar1 />} />
-          <Route path="/coursecalendar2" element={<CourseCalendar2 />} />
-          <Route path="/coursecalendarpage" element={<CourseCalendarPage />} />
-          <Route path="/meetingpage" element={<MeetingPage />} />
+          {/* Prototype pages without backend support are retained in source but not exposed as working product routes. */}
+          <Route path="/coursecalendar1" element={<Navigate to="/courses" replace />} />
+          <Route path="/coursecalendar2" element={<Navigate to="/courses" replace />} />
+          <Route path="/coursecalendarpage" element={<Navigate to="/courses" replace />} />
+          <Route path="/meetingpage" element={<Navigate to="/courses" replace />} />
           <Route path="*" element={<Navigate to="/courses" replace />} />
         </Routes>
       </BrowserRouter>
