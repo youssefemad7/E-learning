@@ -123,8 +123,7 @@ export default function Component() {
         >
           <Link to="/home" onClick={() => setOpen(false)} className={linkClass("/home")}>Home</Link>
           <Link to="/courses" onClick={() => setOpen(false)} className={linkClass("/courses")}>Courses</Link>
-          <Link to="/blog" onClick={() => setOpen(false)} className={linkClass("/blog")}>Blog</Link>
-          {user?.role === "instructor" && (
+            {user?.role === "instructor" && (
             <Link to="/instructor" onClick={() => setOpen(false)} className={linkClass("/instructor")}>Instructor Dashboard</Link>
           )}
           {user?.role === "admin" && (
