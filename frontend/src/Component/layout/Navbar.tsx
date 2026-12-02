@@ -77,13 +77,13 @@ export default function Navbar() {
         <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg 2xl:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-4">
             {renderSearchForm(true)}
-            <NavLink to="/home" className={navLinkClass}>Home</NavLink>
+            <NavLink to="/home" onClick={() => setMobileOpen(false)} className={navLinkClass}>Home</NavLink>
             <NavLink to="/courses" onClick={() => setMobileOpen(false)} className={navLinkClass}>Courses</NavLink>
-            <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
-            {user?.role === "instructor" && <NavLink to="/instructor" className={navLinkClass}>Instructor dashboard</NavLink>}
-            {user?.role === "admin" && <NavLink to="/admin/users" className={navLinkClass}>User directory</NavLink>}
-            {user?.role === "admin" && <NavLink to="/admin/categories" className={navLinkClass}>Categories</NavLink>}
-            {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>}
+            <NavLink to="/blog" onClick={() => setMobileOpen(false)} className={navLinkClass}>Blog</NavLink>
+            {user?.role === "instructor" && <NavLink to="/instructor" onClick={() => setMobileOpen(false)} className={navLinkClass}>Instructor dashboard</NavLink>}
+            {user?.role === "admin" && <NavLink to="/admin/users" onClick={() => setMobileOpen(false)} className={navLinkClass}>User directory</NavLink>}
+            {user?.role === "admin" && <NavLink to="/admin/categories" onClick={() => setMobileOpen(false)} className={navLinkClass}>Categories</NavLink>}
+            {user?.role === "admin" && <NavLink to="/admin/reviews" onClick={() => setMobileOpen(false)} className={navLinkClass}>Course reviews</NavLink>}
             {user ? (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                 <span className="text-sm text-slate-600">Signed in as {user.name}</span>
