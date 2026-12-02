@@ -1,19 +1,19 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { useLogin } from "../../features/Auth/useLogin.ts";
+import type { FormEvent } from "react";
+import { useLogin } from "../../features/Auth/useLogin";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { login, isPending } = useLogin();
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    // Handle login logic here
-    // console.log("Login attempted with:", { email, password });
-    if (!email || !password) return;
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!email.trim() || !password) return;
 
     login(
-      { email, password },
+      { email: email.trim(), password },
       {
         onSettled: () => {
           setEmail("");
@@ -22,85 +22,56 @@ export default function LoginForm() {
       },
     );
   };
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="w-full max-w-sm mx-auto flex flex-col py-10"
-    >
-      {/* Header */}
-      <div className="text-center mb-6">
-        <h2 className="text-3xl sm:text-4xl text-[#49BBBD] font-semibold">
-          Login
-        </h2>
-        <p className="text-sm text-gray-500 mt-2">
-          Welcome back! Please login to continue.
-        </p>
+    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col py-10">
+      <div className="mb-6 text-center">
+        <h2 className="text-3xl font-semibold text-[#49BBBD] sm:text-4xl">Login</h2>
+        <p className="mt-2 text-sm text-gray-500">Welcome back! Please login to continue.</p>
       </div>
-      {/* Tabs - Login is active */}
-      <div className="flex items-center gap-2 p-1.5 w-full bg-[#49bbbd55] rounded-full mb-6">
-        <span className="flex-1 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-[#49BBBD] text-white shadow-sm">
-          Login
-        </span>
-        <Link
-          to="/register"
-          className="flex-1 h-10 rounded-full flex items-center justify-center text-sm font-semibold text-white/80 hover:text-white transition-colors"
-        >
-          Register
-        </Link>
+
+      <div className="mb-6 flex w-full items-center gap-2 rounded-full bg-[#49bbbd55] p-1.5">
+        <span className="flex h-10 flex-1 items-center justify-center rounded-full bg-[#49BBBD] text-sm font-semibold text-white shadow-sm">Login</span>
+        <Link to="/register" className="flex h-10 flex-1 items-center justify-center rounded-full text-sm font-semibold text-white/80 transition-colors hover:text-white">Register</Link>
       </div>
-      {/* Email */}
-      <div className="flex items-center w-full border border-gray-300/60 h-12 rounded-full pl-5 focus-within:border-[#49BBBD] focus-within:ring-1 focus-within:ring-[#49BBBD]/40 transition-all">
+
+      <div className="flex h-12 w-full items-center rounded-full border border-gray-300/60 pl-5 transition-all focus-within:border-[#49BBBD] focus-within:ring-1 focus-within:ring-[#49BBBD]/40">
         <input
           type="email"
           placeholder="Enter your Email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="bg-transparent text-gray-600 placeholder-gray-400 outline-none text-sm w-full h-full pr-4"
+          onChange={(event) => setEmail(event.target.value)}
+          className="h-full w-full bg-transparent pr-4 text-sm text-gray-600 outline-none placeholder:text-gray-400"
           autoComplete="email"
           required
           disabled={isPending}
         />
       </div>
-      {/* Password */}
-      <div className="flex items-center w-full border border-gray-300/60 h-12 rounded-full pl-5 mt-4 focus-within:border-[#49BBBD] focus-within:ring-1 focus-within:ring-[#49BBBD]/40 transition-all">
+
+      <div className="mt-4 flex h-12 w-full items-center rounded-full border border-gray-300/60 pl-5 transition-all focus-within:border-[#49BBBD] focus-within:ring-1 focus-within:ring-[#49BBBD]/40">
         <input
           type="password"
           placeholder="Enter your Password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="bg-transparent text-gray-600 placeholder-gray-400 outline-none text-sm w-full h-full pr-4"
+          onChange={(event) => setPassword(event.target.value)}
+          className="h-full w-full bg-transparent pr-4 text-sm text-gray-600 outline-none placeholder:text-gray-400"
           autoComplete="current-password"
           required
           disabled={isPending}
         />
       </div>
-      {/* Remember me + Forgot */}
-      <div className="w-full flex items-center justify-between mt-5 text-gray-500">
-        <label className="flex items-center gap-2 cursor-pointer select-none">
-          <input type="checkbox" className="w-4 h-4 accent-[#49BBBD]" />
-          <span className="text-sm">Remember me</span>
-        </label>
-        <a href="#" className="text-sm text-[#49BBBD] hover:underline">
-          Forgot password?
-        </a>
-      </div>
-      {/* Submit */}
+
       <button
         type="submit"
-        className="mt-7 w-full h-11 rounded-full text-white bg-[#49BBBD] hover:bg-[#3da9ab] active:scale-[0.98] transition-all font-medium"
+        className="mt-7 h-11 w-full rounded-full bg-[#49BBBD] font-medium text-white transition-all hover:bg-[#3da9ab] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         disabled={isPending}
       >
-        Login
+        {isPending ? "Logging in..." : "Login"}
       </button>
-      {/* Footer */}
-      <p className="text-gray-500 text-sm mt-5 text-center">
+
+      <p className="mt-5 text-center text-sm text-gray-500">
         Don&apos;t have an account?{" "}
-        <Link
-          to="/register"
-          className="text-[#49BBBD] hover:underline font-medium"
-        >
-          Register
-        </Link>
+        <Link to="/register" className="font-medium text-[#49BBBD] hover:underline">Register</Link>
       </p>
     </form>
   );
