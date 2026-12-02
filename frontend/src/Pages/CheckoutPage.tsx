@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
 import { useCourse } from "../features/Courses/useCourse";
@@ -8,7 +8,6 @@ import { useCreatePayment } from "../features/Payments/useCreatePayment";
 
 export default function CheckoutPage() {
   const { courseId = "" } = useParams();
-  const navigate = useNavigate();
   const { data: course, isPending } = useCourse(courseId);
   const { createPayment, isPending: creating } = useCreatePayment();
   const [firstName, setFirstName] = useState("");
