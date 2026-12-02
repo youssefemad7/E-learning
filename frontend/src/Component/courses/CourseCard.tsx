@@ -1,87 +1,54 @@
-import { Clock } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import type { Course } from "../../services/ApiCourses";
 
-export interface CourseCardProps {
-  image: string;
-  category: string;
-  duration: string;
-  title: string;
-  description: string;
-  author: string;
-  authorImage: string;
-  originalPrice: number;
-  salePrice: number;
+interface CourseCardProps {
+  course: Course;
+  categoryName: string;
 }
 
-export function CourseCard({
-  image,
-  category,
-  duration,
-  title,
-  description,
-  author,
-  authorImage,
-  originalPrice,
-  salePrice,
-}: CourseCardProps) {
+export function CourseCard({ course, categoryName }: CourseCardProps) {
   return (
-    <div className="bg-background rounded-xl overflow-hidden border border-border hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group">
-      {/* Thumbnail */}
+    <article className="bg-background rounded-xl overflow-hidden border border-border hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group">
       <div className="relative overflow-hidden h-40">
         <img
-          src={image}
-          alt={title}
+          src={course.thumbnail}
+          alt={course.title}
           className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
         />
       </div>
 
-      {/* Content */}
       <div className="p-4 flex flex-col gap-2">
-        {/* Meta row */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
             <div className="w-2 h-2 rounded-full bg-[#49BBBD] shrink-0" />
-            <span className="text-xs text-muted-foreground">{category}</span>
+            <span className="text-xs text-muted-foreground truncate">
+              {categoryName}
+            </span>
           </div>
-          <div className="flex items-center gap-1.5 text-muted-foreground">
-            <Clock className="h-3.5 w-3.5 shrink-0" />
-            <span className="text-xs">{duration}</span>
-          </div>
+          <span className="text-xs text-muted-foreground capitalize shrink-0">
+            {course.level}
+          </span>
         </div>
 
-        {/* Title */}
         <h3 className="font-semibold text-foreground line-clamp-2 text-sm sm:text-base leading-snug">
-          {title}
+          {course.title}
         </h3>
 
-        {/* Description */}
         <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-          {description}
+          {course.description}
         </p>
 
-        {/* Footer: author + price */}
         <div className="flex items-center justify-between pt-2 border-t border-border mt-1">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-7 w-7 rounded-full overflow-hidden shrink-0">
-              <img
-                src={authorImage}
-                alt={author}
-                className="object-cover w-full h-full"
-              />
-            </div>
-            <span className="text-sm text-muted-foreground truncate">
-              {author}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-sm text-muted-foreground line-through">
-              ${originalPrice}
-            </span>
-            <span className="text-sm font-bold text-[#49BBBD]">
-              ${salePrice}
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <BookOpen className="h-3.5 w-3.5" />
+            Course
+          </span>
+          <span className="text-sm font-bold text-[#49BBBD]">
+            {course.price === 0 ? "Free" : `${course.price.toLocaleString()} EGP`}
+          </span>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
