@@ -70,7 +70,7 @@ export default function Navbar() {
           {roleLink && <NavLink to={roleLink.to} className={navLinkClass}>{roleLink.label}</NavLink>}
         </div>
 
-        <div className="hidden flex-1 items-center justify-end gap-3 md:flex">
+        <div className="hidden flex-1 items-center justify-end gap-3 lg:flex">
           <div className="hidden xl:block"><SearchForm /></div>
           {user ? (
             <>
@@ -98,14 +98,14 @@ export default function Navbar() {
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileOpen}
           aria-controls="mobile-navigation"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"
         >
           {mobileOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </nav>
 
       {mobileOpen && (
-        <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg md:hidden">
+        <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg lg:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-4">
             <SearchForm mobile />
             <NavLink to="/home" className={navLinkClass}>Home</NavLink>
