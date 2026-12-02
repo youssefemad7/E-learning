@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useLogin } from "../../features/Auth/useLogin.ts";
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("emad@test.com");
-  const [password, setPassword] = useState("12345678");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const { login, isPending } = useLogin();
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
