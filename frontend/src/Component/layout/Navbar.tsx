@@ -44,7 +44,7 @@ export default function Navbar() {
           <span className="text-2xl font-extrabold tracking-tight text-slate-900">TOTC</span>
         </Link>
 
-        <div className="hidden items-center gap-5 lg:flex xl:gap-7">
+        <div className="hidden items-center gap-5 2xl:flex xl:gap-7">
           <NavLink to="/home" className={navLinkClass}>Home</NavLink>
           <NavLink to="/courses" end className={navLinkClass}>Courses</NavLink>
           <NavLink to="/blog" className={navLinkClass}>Blog</NavLink>
@@ -54,7 +54,7 @@ export default function Navbar() {
           {user?.role === "admin" && <NavLink to="/admin/reviews" className={navLinkClass}>Course reviews</NavLink>}
         </div>
 
-        <div className="hidden flex-1 items-center justify-end gap-3 lg:flex">
+        <div className="hidden flex-1 items-center justify-end gap-3 2xl:flex">
           <div className="hidden xl:block">{renderSearchForm()}</div>
           {user ? (
             <>
@@ -71,13 +71,13 @@ export default function Navbar() {
           )}
         </div>
 
-        <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} aria-controls="mobile-navigation" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden">
+        <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} aria-controls="mobile-navigation" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 2xl:hidden">
           {mobileOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </nav>
 
       {mobileOpen && (
-        <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg lg:hidden">
+        <div id="mobile-navigation" className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white p-4 shadow-lg 2xl:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-4">
             {renderSearchForm(true)}
             <NavLink to="/home" className={navLinkClass}>Home</NavLink>
