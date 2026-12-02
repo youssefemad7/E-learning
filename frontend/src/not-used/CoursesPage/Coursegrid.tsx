@@ -1,4 +1,4 @@
-import { CourseCard } from "../../Component/course/CourseCard";
+import { CourseCard } from "./CourseCard";
 
 interface Course {
   id: string;
