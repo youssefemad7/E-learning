@@ -70,7 +70,7 @@ export default function CourseViewPage() {
               <h3 className="mb-2 text-sm font-semibold">{section.name}</h3>
               <div className="space-y-1">
                 {section.lessons.map((lesson) => {
-                  const done = progressByLesson.get(lesson.id)?.isCompleted ?? false;
+                  const done = progressByLesson.get(lesson.id) ?? false;
                   return (
                     <button key={lesson.id} type="button" onClick={() => setCurrentLessonId(lesson.id)} aria-current={activeLessonId === lesson.id ? "true" : undefined} className={`flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm ${activeLessonId === lesson.id ? "bg-[#49BBBD] text-white" : "hover:bg-muted"}`}>
                       <span aria-label={done ? "Completed" : "Not completed"}>{done ? "✓" : "○"}</span>
