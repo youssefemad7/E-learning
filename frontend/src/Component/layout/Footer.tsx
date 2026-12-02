@@ -1,62 +1,26 @@
+import { Link } from "react-router-dom";
 import { faSquare } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-export default function Component() {
+export default function Footer() {
   return (
-    <section className="bg-[#252641] w-full py-10 md:py-16 flex flex-col items-center">
-      {/* LOGO */}
-      <div className="flex relative items-center gap-4 mb-6">
-        <FontAwesomeIcon
-          icon={faSquare}
-          className="rotate-45 text-[#00FFF0] absolute top-0 -left-4 "
-          size="2x"
-        />
-
-        <h1 className="text-white font-bold text-xl md:text-2xl z-10">TOTC</h1>
-
-        <div className="bg-[#626381] w-px h-6 md:h-8"></div>
-
-        <h1 className="text-white font-semibold text-sm sm:text-base md:text-xl text-center">
-          Virtual Class for Zoom
-        </h1>
+    <footer className="flex w-full flex-col items-center bg-[#252641] px-4 py-10 md:py-14">
+      <div className="mb-6 flex items-center gap-4">
+        <div className="relative">
+          <FontAwesomeIcon icon={faSquare} className="absolute -left-4 top-0 rotate-45 text-[#00FFF0]" size="2x" />
+          <span className="relative z-10 text-xl font-bold text-white md:text-2xl">TOTC</span>
+        </div>
+        <div className="h-7 w-px bg-[#626381]" />
+        <p className="text-center text-sm font-semibold text-white sm:text-base">Learn at your own pace</p>
       </div>
-
-      {/* TEXT */}
-      <h2 className="text-[#B2B3CF] text-sm sm:text-base md:text-xl text-center mb-6 px-4">
-        Subscribe to get our Newsletter
-      </h2>
-
-      {/* INPUT + BUTTON */}
-      <div className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-xl px-4">
-        <input
-          placeholder="Your Email"
-          type="email"
-          className="border-2 border-[#83839A] rounded-full px-4 py-2 w-full 
-          focus:outline-none focus:ring-2 focus:ring-[#49BBBD] focus:border-transparent transition"
-        />
-
-        <button className="bg-[#49BBBD] hover:bg-indigo-600 text-white font-bold rounded-full px-6 py-2 w-full sm:w-auto">
-          Subscribe
-        </button>
-      </div>
-
-      {/* LINKS */}
-      <div className="flex flex-wrap justify-center items-center gap-4 mt-8 text-[#B2B3CF] text-sm sm:text-base">
-        <span>Careers</span>
-
-        <div className="w-px h-5 bg-[#626381]"></div>
-
-        <span>Privacy Policy</span>
-
-        <div className="w-px h-5 bg-[#626381]"></div>
-
-        <span>Terms & Conditions</span>
-      </div>
-
-      {/* COPYRIGHT */}
-      <p className="text-[#B2B3CF] text-xs sm:text-sm mt-6 text-center">
-        © 2021 Class Technologies Inc.
-      </p>
-    </section>
+      <p className="mb-6 max-w-lg text-center text-sm text-[#B2B3CF]">Build practical skills with courses created by instructors on the TOTC platform.</p>
+      <Link to="/courses" className="rounded-full bg-[#49BBBD] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600">Explore courses</Link>
+      <nav aria-label="Footer navigation" className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-[#B2B3CF]">
+        <Link to="/home" className="hover:text-white">Home</Link>
+        <Link to="/courses" className="hover:text-white">Courses</Link>
+        <Link to="/blog" className="hover:text-white">Blog</Link>
+      </nav>
+      <p className="mt-6 text-center text-xs text-[#B2B3CF]">© {new Date().getFullYear()} TOTC. All rights reserved.</p>
+    </footer>
   );
 }
