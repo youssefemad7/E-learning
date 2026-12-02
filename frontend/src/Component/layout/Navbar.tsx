@@ -124,17 +124,25 @@ export default function Component() {
             </svg>
           </button>
         </form>
-        <button
-          type="button"
-          className="cursor-pointer whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white transition hover:bg-indigo-600 disabled:opacity-60"
-          onClick={() => logoutUser()}
-          disabled={isLoggingOut}
-        >
-          {isLoggingOut ? "Logging out..." : "Logout"}
-        </button>
-        <div className="max-w-40 truncate whitespace-nowrap rounded-full bg-indigo-500 px-3 py-2 text-white">
-          Welcome {user?.name}
-        </div>
+        {user ? (
+          <>
+            <button
+              type="button"
+              className="cursor-pointer whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white transition hover:bg-indigo-600 disabled:opacity-60"
+              onClick={() => logoutUser()}
+              disabled={isLoggingOut}
+            >
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </button>
+            <div className="max-w-40 truncate whitespace-nowrap rounded-full bg-indigo-500 px-3 py-2 text-white">
+              Welcome {user.name}
+            </div>
+          </>
+        ) : (
+          <Link to="/" className="whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white transition hover:bg-indigo-600">
+            Login
+          </Link>
+        )}
       </div>
 
       {/* Mobile/tablet menu */}
@@ -285,17 +293,29 @@ export default function Component() {
             </button>
           </form>
           <div className="flex w-full flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
-            <button
-              type="button"
-              className="cursor-pointer rounded-full bg-indigo-500 px-6 py-2 text-white transition hover:bg-indigo-600 disabled:opacity-60"
-              onClick={() => logoutUser()}
-              disabled={isLoggingOut}
-            >
-              {isLoggingOut ? "Logging out..." : "Logout"}
-            </button>
-            <div className="max-w-full truncate rounded-full bg-indigo-500 px-6 py-2 text-white">
-              Welcome {user?.name}
-            </div>
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  className="cursor-pointer rounded-full bg-indigo-500 px-6 py-2 text-white transition hover:bg-indigo-600 disabled:opacity-60"
+                  onClick={() => logoutUser()}
+                  disabled={isLoggingOut}
+                >
+                  {isLoggingOut ? "Logging out..." : "Logout"}
+                </button>
+                <div className="max-w-full truncate rounded-full bg-indigo-500 px-6 py-2 text-white">
+                  Welcome {user.name}
+                </div>
+              </>
+            ) : (
+              <Link
+                to="/"
+                onClick={() => setOpen(false)}
+                className="rounded-full bg-indigo-500 px-6 py-2 text-white transition hover:bg-indigo-600"
+              >
+                Login
+              </Link>
+            )}
           </div>
         </div>
       )}
