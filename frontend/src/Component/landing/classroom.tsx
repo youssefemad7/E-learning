@@ -1,35 +1,23 @@
 export function Classroom() {
   return (
-    <section className="py-12 md:py-20 px-4 sm:px-6 lg:px-8 ">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-        {/* Text */}
+    <section className="px-4 py-12 sm:px-6 md:py-20 lg:px-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 md:grid-cols-2">
         <div className="relative">
-          {/* Accent circle */}
-          <div className="bg-[#33EFA0] w-8 h-8 md:w-10 md:h-10 rounded-full absolute -left-2 top-0 md:top-1 opacity-80" />
-
-          <h2 className="font-bold text-2xl sm:text-3xl lg:text-4xl text-[#2F327D] mb-5 relative z-10 leading-snug max-w-lg">
-            Everything you can do in a physical classroom,{" "}
-            <span className="text-[#00CBB8]">you can do with TOTC</span>
+          <div className="absolute -left-2 top-0 h-8 w-8 rounded-full bg-[#33EFA0] opacity-80 md:top-1 md:h-10 md:w-10" />
+          <h2 className="relative z-10 mb-5 max-w-lg text-2xl font-bold leading-snug text-[#2F327D] sm:text-3xl lg:text-4xl">
+            A simpler way to <span className="text-[#00CBB8]">learn and teach online</span>
           </h2>
-
-          <p className="text-[#696984] text-sm sm:text-base leading-relaxed max-w-md">
-            TOTC's school management software helps traditional and online
-            schools manage scheduling, attendance, payments and virtual
-            classrooms all in one secure cloud-based system.
+          <p className="max-w-md text-sm leading-relaxed text-[#696984] sm:text-base">
+            Discover published courses, follow structured lessons, and keep track of your learning progress. Instructors can create courses and organize their curriculum from one workspace.
           </p>
         </div>
-
-        {/* Image with decorative shapes */}
-        <div className="relative flex justify-center  mt-6 md:mt-0 ">
-          {/* Top-left shape */}
-          <div className="bg-[#23BDEE] w-20 h-20 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-xl absolute -top-4 -left-4 z-0 " />
-          {/* Bottom-right shape */}
-          <div className="bg-[#33EFA0] w-20 h-20 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-xl absolute -bottom-4 -right-4 z-0" />
-
+        <div className="relative mt-6 flex justify-center md:mt-0">
+          <div className="absolute -left-4 -top-4 z-0 h-20 w-20 rounded-xl bg-[#23BDEE] sm:h-28 sm:w-28 lg:h-36 lg:w-36" />
+          <div className="absolute -bottom-4 -right-4 z-0 h-20 w-20 rounded-xl bg-[#33EFA0] sm:h-28 sm:w-28 lg:h-36 lg:w-36" />
           <img
             src="/confident-teacher-explaining-lesson-pupils 1.png"
-            alt="Confident Teacher Explaining Lesson"
-            className="w-full sm:max-w-md lg:max-w-lg object-cover relative z-10 rounded-2xl shadow-lg"
+            alt="Instructor teaching a lesson"
+            className="relative z-10 w-full rounded-2xl object-cover shadow-lg sm:max-w-md lg:max-w-lg"
           />
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { Search, ChevronDown } from "lucide-react";
-import { Input } from "../ui/input";
+import { Input } from "../../Component/ui/input";
 
 interface Filter {
   name: string;

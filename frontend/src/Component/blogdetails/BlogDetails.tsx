@@ -1,62 +1,51 @@
-const tags = ["Affordable", "Stunning", "Making", "Madbrawns"];
+const paragraphs = [
+  "Online learning gives students the flexibility to build new skills around their own schedules. That flexibility works best when a course is easy to navigate and each lesson has a clear purpose.",
+  "Start by choosing one learning goal. Break it into smaller topics, then work through the lessons in a steady order. Short, focused study sessions can make a large subject feel more manageable.",
+  "For instructors, a clear curriculum is just as important. Group related lessons into sections, explain what students should learn, and keep the path through the course consistent.",
+  "Learning is a process rather than a race. Revisit difficult ideas, practice what you have learned, and use your completed lessons as a simple way to see how far you have come.",
+];
 
-const bodyText = `TOTC is a platform that allows educators to create online classes whereby they can store the course materials online; manage assignments, quizzes and exams; monitor due dates; grade results and provide students with feedback all in one place.
-
-TOTC is a platform that allows educators to create online classes whereby they can store the course materials online; manage assignments, quizzes and exams; monitor due dates; grade results and provide students with feedback all in one place. TOTC is a platform that allows educators to create online classes whereby they can store the course materials online; manage assignments, quizzes and exams; monitor due dates; grade results and provide students with feedback all in one place.
-
-TOTC is a platform that allows educators to create online classes whereby they can store the course materials online; manage assignments, quizzes and exams; monitor due dates; grade results and provide students with feedback all in one place.`;
+const tags = ["Online learning", "Study habits", "Course design"];
 
 export function BlogDetails() {
   return (
-    <section className="py-10 lg:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Title */}
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl text-[#2F327D] font-semibold mb-6 leading-snug">
-          Why Swift UI Should Be on the Radar of Every Mobile Developer
+    <article className="py-10 lg:py-16">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-5 flex flex-wrap items-center gap-2 text-sm text-[#696984]">
+          <span className="font-semibold text-[#159b9d]">Learning guide</span>
+          <span aria-hidden="true">•</span>
+          <span>Editorial preview</span>
+        </div>
+
+        <h1 className="text-3xl font-bold leading-tight text-[#2F327D] sm:text-4xl">
+          Build a Consistent Online Learning Routine
         </h1>
 
-        {/* Body */}
-        <div className="space-y-4 text-[#696984] text-sm sm:text-base leading-relaxed">
-          {bodyText.split("\n\n").map((para, i) => (
-            <p key={i}>{para}</p>
-          ))}
+        <p className="mt-5 text-lg leading-relaxed text-[#696984]">
+          A practical approach to setting goals, organizing lessons, and making steady progress
+          through online courses.
+        </p>
+
+        <div className="mt-8 space-y-5 text-sm leading-8 text-[#696984] sm:text-base">
+          {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
 
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 mt-6">
+        <div className="mt-8 flex flex-wrap gap-2">
           {tags.map((tag) => (
-            <button
-              key={tag}
-              className="bg-[#49BBBD]/20 hover:bg-[#49BBBD]/40 text-[#2D3E50] text-sm rounded-full px-4 py-1.5 transition-colors cursor-pointer"
-            >
+            <span key={tag} className="rounded-full bg-[#49BBBD]/15 px-4 py-2 text-sm font-medium text-[#2D3E50]">
               {tag}
-            </button>
+            </span>
           ))}
         </div>
 
-        <hr className="my-6 border-border" />
-
-        {/* Author + Follow */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            {/* Author Avatar — fixed: local path → Unsplash, h-17 w-17 مش موجودة */}
-            <img
-              src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"
-              alt="Lina"
-              className="h-12 w-12 rounded-full object-cover shrink-0"
-            />
-            <div>
-              <p className="text-xs text-[#696984]">Written by</p>
-              <p className="text-base font-semibold text-foreground">Lina</p>
-            </div>
-          </div>
-
-          {/* Follow Button */}
-          <button className="px-6 py-2 text-sm font-medium rounded-lg border border-[#49BBBD] text-[#49BBBD] hover:bg-[#49BBBD] hover:text-white transition-all duration-200 cursor-pointer">
-            Follow
-          </button>
+        <div className="mt-10 border-t border-gray-200 pt-6">
+          <p className="text-sm font-semibold text-[#2F327D]">About this section</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#696984]">
+            Blog content is currently a front-end editorial preview. Articles are static sample
+            content and are not fetched from or saved to the backend.
+          </p>
         </div>
       </div>
-    </section>
+    </article>
   );
 }

@@ -1,107 +1,86 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface BlogPost {
-  id: number;
-  title: string;
-  excerpt: string;
-  category: string;
-  date: string;
-  image: string;
-}
-
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-const blogPosts: BlogPost[] = [
+const posts = [
   {
-    id: 1,
+    id: "online-classroom",
+    category: "Teaching tips",
     title: "Create a Better Online Classroom",
-    excerpt:
-      "Tips and tricks for making your virtual classroom more engaging and interactive for students.",
-    category: "Teaching Tips",
-    date: "March 15, 2024",
-    image: "bg-gradient-to-br from-[#23BDEE] to-[#2F327D]",
+    excerpt: "A few practical ideas for organizing course content and helping students stay focused.",
+    image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&h=520&fit=crop",
   },
   {
-    id: 2,
-    title: "5 Best Techniques for Online Classes",
-    excerpt:
-      "Learn the most effective techniques that successful online educators use daily.",
-    category: "Best Practices",
-    date: "March 12, 2024",
-    image: "bg-gradient-to-br from-[#F48C06] to-[#ff6b6b]",
+    id: "online-learning",
+    category: "Learning guide",
+    title: "Build a Consistent Online Learning Routine",
+    excerpt: "Simple ways students can structure lessons, set goals, and keep moving forward.",
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&h=520&fit=crop",
   },
   {
-    id: 3,
-    title: "Quick Guide to Online Learning",
-    excerpt:
-      "Everything you need to know to get started with online education as a student.",
-    category: "Getting Started",
-    date: "March 10, 2024",
-    image: "bg-gradient-to-br from-[#2BD17E] to-[#23BDEE]",
+    id: "course-planning",
+    category: "For instructors",
+    title: "Plan a Clear and Helpful Course",
+    excerpt: "How a thoughtful curriculum can make a course easier to follow from start to finish.",
+    image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&h=520&fit=crop",
   },
 ];
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-function BlogCard({ post }: { post: BlogPost }) {
-  return (
-    <article className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group flex flex-col">
-      {/* Thumbnail */}
-      <div className={`h-48 ${post.image} relative shrink-0`}>
-        <div className="absolute top-4 left-4">
-          <span className="bg-white/90 backdrop-blur-sm text-[#2F327D] text-xs font-medium px-3 py-1 rounded-full">
-            {post.category}
-          </span>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-6 flex flex-col flex-1">
-        <p className="text-[#696984] text-sm mb-2">{post.date}</p>
-        <h3 className="text-lg font-semibold text-[#2F327D] mb-3 group-hover:text-[#23BDEE] transition-colors leading-snug flex-1">
-          {post.title}
-        </h3>
-        <p className="text-[#696984] text-sm leading-relaxed mb-4">
-          {post.excerpt}
-        </p>
-        <Link
-          to="#"
-          className="inline-flex items-center gap-2 text-[#00CBB8] font-medium text-sm hover:gap-3 transition-all duration-200 mt-auto"
-        >
-          Read More
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
-    </article>
-  );
-}
-
-// ─── Main Export ──────────────────────────────────────────────────────────────
 
 export function Blog() {
   return (
     <section className="bg-[#F7F8FC] py-16 lg:py-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <span className="text-[#00CBB8] text-xl font-bold uppercase tracking-wide">
-            Blog
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-[#2F327D] mt-2 mb-4">
-            Latest News and Resources
-          </h2>
-          <p className="text-[#696984] max-w-2xl mx-auto">
-            See the developments that have occurred to TOTC in the world
-          </p>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <span className="text-sm font-bold uppercase tracking-[0.18em] text-[#00AFA8]">
+              From the blog
+            </span>
+            <h2 className="mt-2 text-3xl font-bold text-[#2F327D] sm:text-4xl">
+              Ideas for better learning
+            </h2>
+            <p className="mt-3 leading-relaxed text-[#696984]">
+              A collection of learning and teaching topics to explore.
+            </p>
+          </div>
+          <Link
+            to="/blog"
+            className="inline-flex items-center gap-2 self-start font-semibold text-[#00AFA8] transition hover:gap-3 sm:self-auto"
+          >
+            Explore the blog <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
 
-        {/* Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {blogPosts.map((post) => (
-            <BlogCard key={post.id} post={post} />
+        <div className="grid gap-6 md:grid-cols-3">
+          {posts.map((post) => (
+            <article
+              key={post.id}
+              className="group overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div className="aspect-[16/10] overflow-hidden">
+                <img
+                  src={post.image}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="p-6">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#00AFA8]">
+                  {post.category}
+                </span>
+                <h3 className="mt-2 text-lg font-bold leading-snug text-[#2F327D]">
+                  {post.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#696984]">
+                  {post.excerpt}
+                </p>
+                <Link
+                  to="/blogdetail"
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#00AFA8] hover:gap-3"
+                >
+                  Read article <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </article>
           ))}
         </div>
       </div>

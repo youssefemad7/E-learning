@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
-import { CourseCard } from "../Component/course/CourseCard";
+import { CourseCard } from "./CoursesPage/CourseCard";
 import { OfferCard } from "../Component/course/OfferCard";
 import { InstructorCard } from "../Component/search/instructor-card";
 

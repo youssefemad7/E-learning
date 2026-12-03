@@ -1,165 +1,51 @@
-import { Link } from "react-router-dom";
-import { Clock, Bookmark } from "lucide-react";
-
 const articles = [
   {
-    id: 1,
-    title: "AWS Certified Solutions Architect",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
-    category: "Design",
-    duration: "3 Month",
-    author: {
-      name: "Lina",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face",
-    },
-    image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=300&fit=crop",
-    originalPrice: 100,
-    salePrice: 80,
-    href: "#",
+    title: "A simple guide to planning your study week",
+    category: "Learning habits",
+    description: "Break a large learning goal into manageable sessions and leave room for practice.",
+    image: "https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=700&h=500&fit=crop",
   },
   {
-    id: 2,
-    title: "React Development Masterclass",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
+    title: "What makes a course curriculum clear?",
+    category: "Course design",
+    description: "Use sections, lesson order, and clear outcomes to help learners understand the journey.",
+    image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=700&h=500&fit=crop",
+  },
+  {
+    title: "Getting started with modern web development",
     category: "Development",
-    duration: "4 Month",
-    author: {
-      name: "Adam",
-      avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
-    },
-    image:
-      "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=300&fit=crop",
-    originalPrice: 120,
-    salePrice: 90,
-    href: "#",
+    description: "A high-level overview of the skills and concepts behind building for the web.",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=700&h=500&fit=crop",
   },
   {
-    id: 3,
-    title: "UI/UX Design Fundamentals",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
-    category: "Design",
-    duration: "2 Month",
-    author: {
-      name: "Sarah",
-      avatar:
-        "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
-    },
-    image:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=300&fit=crop",
-    originalPrice: 90,
-    salePrice: 70,
-    href: "#",
-  },
-  {
-    id: 4,
-    title: "Python for Data Science",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
-    category: "Development",
-    duration: "5 Month",
-    author: {
-      name: "Mike",
-      avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
-    },
-    image:
-      "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=300&fit=crop",
-    originalPrice: 150,
-    salePrice: 100,
-    href: "#",
+    title: "Small ways instructors can support learners",
+    category: "Teaching tips",
+    description: "Thoughtful course structure and concise explanations can make learning feel approachable.",
+    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=700&h=500&fit=crop",
   },
 ];
 
 export function MarketingArticles() {
   return (
-    <section className="py-8 md:py-12 lg:py-16">
+    <section className="py-12 md:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-foreground">
-            Marketing Articles
-          </h2>
-          <Link
-            to="#"
-            className="text-sm font-medium text-[#49BBBD] hover:text-[#3da9ab] transition-colors"
-          >
-            See all →
-          </Link>
+        <div className="mb-7">
+          <h2 className="text-2xl font-bold text-[#2F327D]">More to read</h2>
+          <p className="mt-2 text-sm text-[#696984]">
+            A static editorial preview of topics that fit the learning platform.
+          </p>
         </div>
 
-        {/* Grid */}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {articles.map((article) => (
-            <article
-              key={article.id}
-              className="bg-white rounded-xl overflow-hidden border border-border hover:shadow-md transition-shadow duration-200 flex flex-col"
-            >
-              {/* Image — fixed: added w-full h-full to the img */}
-              <Link to={article.href} className="block">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img
-                    src={article.image}
-                    alt={article.title}
-                    className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                    loading="lazy"
-                  />
-                </div>
-              </Link>
-
-              {/* Body */}
-              <div className="p-4 flex flex-col flex-1">
-                {/* Meta */}
-                <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
-                  <span className="flex items-center gap-1">
-                    <Bookmark className="h-3 w-3 text-[#49BBBD]" />
-                    {article.category}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {article.duration}
-                  </span>
-                </div>
-
-                {/* Title */}
-                <Link to={article.href}>
-                  <h3 className="text-sm font-semibold text-foreground hover:text-[#49BBBD] transition-colors line-clamp-2 leading-snug">
-                    {article.title}
-                  </h3>
-                </Link>
-
-                {/* Description */}
-                <p className="mt-2 text-xs text-muted-foreground line-clamp-2 flex-1">
-                  {article.description}
-                </p>
-
-                {/* Footer */}
-                <div className="flex items-center justify-between mt-4 pt-3 border-t border-border">
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={article.author.avatar}
-                      alt={article.author.name}
-                      className="h-6 w-6 rounded-full object-cover"
-                      loading="lazy"
-                    />
-                    <span className="text-xs text-muted-foreground">
-                      {article.author.name}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-muted-foreground line-through">
-                      ${article.originalPrice}
-                    </span>
-                    <span className="text-sm font-bold text-[#49BBBD]">
-                      ${article.salePrice}
-                    </span>
-                  </div>
-                </div>
+            <article key={article.title} className="overflow-hidden rounded-xl border border-gray-100 bg-white">
+              <div className="aspect-[4/3] overflow-hidden">
+                <img src={article.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </div>
+              <div className="p-4">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#159b9d]">{article.category}</span>
+                <h3 className="mt-2 text-base font-bold leading-snug text-[#2F327D]">{article.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#696984]">{article.description}</p>
               </div>
             </article>
           ))}

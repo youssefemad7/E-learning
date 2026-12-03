@@ -12,7 +12,11 @@ export default function CourseDetailPage() {
   const navigate = useNavigate();
   const { user } = useRestoreSession();
   const { data: course, isPending, isError } = useCourseBySlug(slug);
-  const { data: curriculum } = useCourseLessons(course?._id ?? "");
+  const {
+    data: curriculum,
+    isPending: curriculumPending,
+    isError: curriculumError,
+  } = useCourseLessons(course?._id ?? "");
   const {
     data: isEnrolled,
     isPending: checkingEnrollment,
@@ -71,7 +75,7 @@ export default function CourseDetailPage() {
                 {course.description}
               </p>
               <p className="text-sm text-white/70 mt-5">
-                Instructor ID: {course.instructor}
+                Instructor-led course
               </p>
             </div>
           </div>
@@ -120,7 +124,14 @@ export default function CourseDetailPage() {
               <h2 className="text-2xl font-bold text-[#2D3E50] mb-4">
                 Course curriculum
               </h2>
-              {curriculum?.sections?.length ? (
+              {curriculumPending ? (
+                <p className="text-muted-foreground">Loading curriculum...</p>
+              ) : curriculumError ? (
+                <p role="alert" className="text-red-600">
+                  Unable to load the course curriculum. Please refresh and try
+                  again.
+                </p>
+              ) : curriculum?.sections?.length ? (
                 <div className="space-y-3">
                   {curriculum.sections.map((section) => (
                     <div
@@ -195,9 +206,21 @@ export default function CourseDetailPage() {
                         ? "Enroll for free"
                         : "Buy course"}
               </button>
+            ) : !user ? (
+              <div className="mt-6 space-y-3">
+                <p className="text-center text-sm text-muted-foreground">
+                  Sign in with a student account to enroll in this course.
+                </p>
+                <Link
+                  to="/"
+                  className="block w-full rounded-xl bg-[#49BBBD] py-3 text-center font-semibold text-white hover:bg-[#3da9ab]"
+                >
+                  Log in to continue
+                </Link>
+              </div>
             ) : (
               <p className="mt-6 text-center text-sm text-muted-foreground">
-                Student enrollment is required to purchase this course.
+                Enrollment and checkout are available to student accounts.
               </p>
             )}
             {user?.role === "instructor" && (

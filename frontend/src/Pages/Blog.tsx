@@ -1,13 +1,13 @@
 import Navbar from "../Component/layout/Navbar";
+import Footer from "../Component/layout/Footer";
 import { BlogHero } from "../Component/blog/blog-hero";
-import { MarketingArticles } from "../Component/blog/marketing-articles";
 import { ReadingBlogList } from "../Component/blog/reading-blog-list";
 import { RelatedBlog } from "../Component/blog/related-blog";
-import Footer from "../Component/layout/Footer";
+import { MarketingArticles } from "../Component/blog/marketing-articles";
 
-const Blog = () => {
+export default function Blog() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
         <BlogHero />
@@ -18,6 +18,4 @@ const Blog = () => {
       <Footer />
     </div>
   );
-};
-
-export default Blog;
+}

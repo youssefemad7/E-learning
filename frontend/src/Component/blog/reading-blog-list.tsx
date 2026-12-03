@@ -1,61 +1,52 @@
-import { Link } from "react-router-dom";
-
-const categories = [
+const topics = [
   {
-    name: "UX/UI",
-    image:
-      "https://images.unsplash.com/photo-1559028012-481c04fa702d?w=400&h=300&fit=crop",
-    href: "#",
+    name: "Learning strategies",
+    description: "Build useful study habits and stay consistent.",
+    image: "https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=700&h=500&fit=crop",
   },
   {
-    name: "React",
-    image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=300&fit=crop",
-    href: "#",
+    name: "Web development",
+    description: "Explore tools and ideas from the world of development.",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=700&h=500&fit=crop",
   },
   {
-    name: "PHP",
-    image:
-      "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=300&fit=crop",
-    href: "#",
+    name: "Design",
+    description: "Discover principles behind clear digital experiences.",
+    image: "https://images.unsplash.com/photo-1559028012-481c04fa702d?w=700&h=500&fit=crop",
   },
   {
-    name: "JavaScript",
-    image:
-      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=300&fit=crop",
-    href: "#",
+    name: "Teaching online",
+    description: "Create structured and engaging learning experiences.",
+    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=700&h=500&fit=crop",
   },
 ];
 
 export function ReadingBlogList() {
   return (
-    <section className="py-8 md:py-12">
+    <section className="py-10 md:py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-xl font-bold text-foreground mb-6">
-          Reading Blog List
-        </h2>
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-[#2F327D]">Explore topics</h2>
+          <p className="mt-2 text-sm text-[#696984]">
+            Browse a few themes covered in the TOTC editorial section.
+          </p>
+        </div>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-          {categories.map((category) => (
-            <Link
-              key={category.name}
-              to={category.href}
-              className="group relative aspect-[4/3] overflow-hidden rounded-xl block"
-            >
-              {/* fixed: added w-full h-full to img */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {topics.map((topic) => (
+            <article key={topic.name} className="group relative min-h-56 overflow-hidden rounded-2xl">
               <img
-                src={category.image}
-                alt={category.name}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                src={topic.image}
+                alt=""
                 loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-              <div className="absolute bottom-3 left-3">
-                <span className="inline-block rounded-lg bg-white/90 px-3 py-1 text-xs font-semibold text-foreground shadow-sm">
-                  {category.name}
-                </span>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#17182f]/90 via-[#17182f]/25 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                <h3 className="text-lg font-bold">{topic.name}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-white/85">{topic.description}</p>
               </div>
-            </Link>
+            </article>
           ))}
         </div>
       </div>

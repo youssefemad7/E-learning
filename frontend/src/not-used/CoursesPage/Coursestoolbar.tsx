@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "../../Component/ui/button";
 
 interface CoursesToolbarProps {
   count: number;
