@@ -220,33 +220,87 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The frontend integration work is on the `frontend/ui-completion` branch. The Home page includes the restored static editorial Blog preview, and `/blog` plus `/blogdetail` are available as public, static UI pages. Blog content is sample front-end copy only: there is no Blog API, database persistence, author management, or publishing workflow. The next phase is verification and finalization: run build/lint, test each role in a browser, complete full user journeys, and validate the Paymob callback flow.
+The backend's main feature modules have been implemented and manually exercised through Postman. The frontend integration is merged into `main` through PR #2. The next phase is to close the remaining product and integration gaps, then verify the application end to end.
 
-1. **Frontend build and lint verification**
-   - Run `npm run build` and `npm run lint` in the frontend and fix all reported issues.
+> **Working rules**
+> - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
+> - The Blog remains static presentation UI for this project phase. Do not add Blog API or backend integration unless the project scope is explicitly changed.
+> - Continue using manual Postman regression checks for backend APIs. Automated unit and E2E tests are deferred for now and can be reconsidered during final review.
+> - Implement and verify one roadmap item at a time; update this section when its status changes.
 
-2. **Browser testing**
-   - Check responsive layouts, navigation, route protection, loading/empty/error states, and form validation.
-   - Verify session restoration, token refresh, and logout behavior.
+### Phase 1 — Fix current student-facing gaps
 
-3. **Full student journey**
-   - Browse and filter courses, open course details, enroll in a free course or start a paid checkout, study lessons, and update progress.
+1. **Parent/child category filtering**
+   - Update course filtering so selecting a parent category includes courses assigned to that category and all of its descendants (children, grandchildren, and deeper levels).
+   - Keep selecting a child category scoped to that child and its own descendants.
+   - Verify the behavior with Postman using parent, child, grandchild, unrelated category, and no-category-filter cases.
 
-4. **Full instructor journey**
-   - Create a course, add/edit/delete lessons, submit the course for review, and verify status changes after admin review.
+2. **My Learning page**
+   - Add a student-facing page that lists the currently enrolled courses.
+   - Reuse the existing enrollment and aggregate course-progress services/hooks.
+   - Show progress, completed/total lessons, loading/error/empty states, and a clear Continue Learning action.
+   - Add the protected route and a student-only navigation link. No new backend module should be necessary for this page.
 
-5. **Full administrator journey**
-   - Review pending courses, approve/publish or reject with a reason; create/edit/delete categories; inspect registered users.
-   - Add role editing, account suspension/deletion, and a consolidated Admin Overview only after the required backend endpoints and permission rules are designed.
+3. **Complete the student experience**
+   - Add a payment history screen using the existing payment history APIs/hooks.
+   - Review enrollment cancellation and payment detail flows; implement only the UI actions that fit the existing backend rules.
+   - Check navigation, empty/error states, and the transitions between course details, enrollment, checkout, My Learning, and lesson learning.
 
-6. **Paymob end-to-end verification**
-   - Complete a test checkout, receive the provider callback, validate HMAC, confirm payment status, and verify enrollment is granted only after verified success.
-   - If provider access is unavailable, add a safe backend-controlled mock payment adapter for local demonstration; never trust a client-side success flag.
+### Phase 2 — Complete role-based workspaces
 
-7. **Final project review**
-   - Review authorization, error handling, data exposure, environment configuration, and user experience.
-   - Re-run relevant Postman regression checks and update this README with the exact tested status.
-   - Reconsider a small set of automated tests for critical flows.
+4. **Admin Dashboard and management**
+   - Add an Admin Overview page with accurate backend-derived statistics (users by role, courses by status, categories, enrollments, and successful payment totals where supported).
+   - Add the backend aggregation endpoint(s) needed for those statistics; do not present hardcoded values as live metrics.
+   - Extend user management only after defining safe backend authorization and account-status rules (for example, role changes and deactivate/reactivate).
+   - Review course management and category hierarchy management while preserving the existing Admin Users, Categories, and Reviews pages.
+
+5. **Instructor workspace improvements**
+   - Review course editing and curriculum editing so instructors can update all intended fields, not only a subset.
+   - Improve lesson editing, validation, review feedback visibility, and responsive curriculum management.
+   - Verify that actual instructor changes to a published course or its curriculum correctly return it to the review workflow.
+   - Check React Query cache invalidation and refresh behavior after every mutation.
+
+### Phase 3 — Improve course discovery and integration quality
+
+6. **Course discovery**
+   - Move search and filtering to the backend where appropriate.
+   - Add reliable pagination metadata (such as total count and total pages) so discovery is not limited to the first 50 returned courses.
+   - Support combined search, category hierarchy, level, and other intended filters.
+   - Keep relevant filter and pagination state reflected in URL query parameters.
+
+7. **Frontend services/features audit**
+   - Audit every API service and React Query hook against the active pages and user journeys.
+   - Connect useful existing operations that currently have no UI, or document why they are intentionally unused.
+   - Remove code only after confirming it is not required by an active or planned flow.
+   - Confirm consistent loading, error, success, and cache-update behavior.
+
+8. **Paymob end-to-end verification**
+   - Verify the full sequence: create payment, receive checkout URL, complete test checkout, process callback, validate HMAC and amount/currency, mark payment successful, and grant enrollment.
+   - Test failed, expired, repeated, and late callbacks, including idempotency and duplicate-enrollment protection.
+   - If the external test environment remains unavailable, use a backend-controlled mock payment provider for local verification. Never trust a client-side payment-success flag.
+
+### Phase 4 — Regression testing and project finalization
+
+9. **Build, lint, and manual regression**
+   - Run the frontend build and lint commands and the backend build.
+   - Re-run relevant Postman regression cases after backend changes.
+   - Test the student, instructor, and admin journeys in a browser, including protected routes, session restoration, token refresh, and logout.
+   - Check responsive layouts, forms, loading/empty/error states, navigation, and dead buttons/links.
+   - Automated unit and E2E tests remain deferred unless the final review identifies critical flows that justify adding them.
+
+10. **Documentation and release readiness**
+    - Keep this roadmap and the implementation/testing status in this README up to date.
+    - Verify `.env.example` files and document required environment variables without committing secrets.
+    - Review authorization, validation, error handling, data exposure, and project structure.
+    - Review the final Git diff and branch/PR state before merging future work. Do not merge or rewrite branches without explicit approval.
+
+### Optional features — after the core project is stable
+
+- Student profile and account settings.
+- Course ratings and reviews.
+- Course completion status and certificates.
+- Notifications for enrollment, course review, and learning activity.
+- Live classes, chat, recommendations, and other larger features are intentionally out of the current core scope.
 
 ## Available Scripts
 
