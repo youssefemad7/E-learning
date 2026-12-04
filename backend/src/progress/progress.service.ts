@@ -227,7 +227,9 @@ export class ProgressService {
     ).length;
     // - progressPercentage: completedLessons / totalLessons * 100.
     const progressPercentage =
-      totalLessons === 0 ? 0 : (completedLessons / totalLessons) * 100;
+      totalLessons === 0
+        ? 0
+        : Math.floor((completedLessons / totalLessons) * 100);
 
     // - Last activity date (based on the latest progress updatedAt).
     const lastActivity = progress[0]?.updatedAt ?? null;
@@ -356,7 +358,9 @@ export class ProgressService {
       ).length;
 
       const progressPercentage =
-        totalLessons === 0 ? 0 : (completedLessons / totalLessons) * 100;
+        totalLessons === 0
+          ? 0
+          : Math.floor((completedLessons / totalLessons) * 100);
 
       return {
         course,
