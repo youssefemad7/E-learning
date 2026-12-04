@@ -11,8 +11,7 @@ export function useLogout() {
     mutationFn: logout,
     onSuccess: () => {
       setAccessToken(null);
-      queryClient.setQueryData(["user"], null);
-      //   queryClient.removeQueries({ queryKey: ["user"], exact: true });
+      queryClient.clear();
       navigate("/", { replace: true });
     },
   });
