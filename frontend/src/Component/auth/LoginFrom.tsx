@@ -15,7 +15,7 @@ export default function LoginForm() {
     login(
       { email: email.trim(), password },
       {
-        onSettled: () => {
+        onSuccess: () => {
           setEmail("");
           setPassword("");
         },

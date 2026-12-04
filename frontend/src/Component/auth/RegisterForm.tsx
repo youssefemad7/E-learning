@@ -20,7 +20,7 @@ export default function RegisterForm() {
         role,
       },
       {
-        onSettled: () => {
+        onSuccess: () => {
           setEmail("");
           setPassword("");
           setName("");

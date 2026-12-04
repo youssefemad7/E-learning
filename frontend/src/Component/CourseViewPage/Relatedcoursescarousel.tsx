@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../ui/button";
-import { CourseCard } from "../course/CourseCard";
+import { CourseCard } from "../courses/CourseCard";
 
 interface Course {
   id: string;
@@ -57,7 +57,13 @@ export function RelatedCoursesCarousel({
       {/* Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {courses.map((course) => (
-          <CourseCard key={course.id} {...course} />
+          <CourseCard
+            key={course.id}
+            {...course}
+            author={course.instructor.name}
+            authorImage={course.instructor.avatar}
+            salePrice={course.price}
+          />
         ))}
       </div>
     </div>
