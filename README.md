@@ -220,7 +220,7 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The backend's main feature modules have been implemented and manually exercised through Postman. The frontend integration is merged into `main` through PR #2. The next phase is to close the remaining product and integration gaps, then verify the application end to end.
+The backend's main feature modules have been implemented and manually exercised through Postman. The frontend integration is merged into `main` through PR #2. The Parent/child category filtering and My Learning page are now implemented. The next phase is to close the remaining product and integration gaps, then verify the application end to end.
 
 > **Working rules**
 > - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
@@ -230,12 +230,17 @@ The backend's main feature modules have been implemented and manually exercised 
 
 ### Phase 1 — Fix current student-facing gaps
 
-1. **Parent/child category filtering**
+1. **Parent/child category filtering** — Completed
    - Update course filtering so selecting a parent category includes courses assigned to that category and all of its descendants (children, grandchildren, and deeper levels).
    - Keep selecting a child category scoped to that child and its own descendants.
    - Verify the behavior with Postman using parent, child, grandchild, unrelated category, and no-category-filter cases.
 
-2. **My Learning page**
+2. **My Learning page** — Completed
+   - Added a student-only page that combines active enrollments with aggregate course progress by course ID.
+   - Added course cards with thumbnails, lesson completion counts, progress bars, and Continue Learning links.
+   - Added loading, error/retry, and empty states, plus a protected route and student-only desktop/mobile navigation links.
+
+   **Original scope:**
    - Add a student-facing page that lists the currently enrolled courses.
    - Reuse the existing enrollment and aggregate course-progress services/hooks.
    - Show progress, completed/total lessons, loading/error/empty states, and a clear Continue Learning action.
