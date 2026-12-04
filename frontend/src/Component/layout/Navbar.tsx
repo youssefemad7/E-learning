@@ -57,9 +57,18 @@ export default function Component() {
           Courses
         </Link>
         {user?.role === "student" && (
-          <Link to="/my-learning" className={linkClass("/my-learning")}>
-            My Learning
-          </Link>
+          <>
+            <Link to="/my-learning" className={linkClass("/my-learning")}>
+              My Learning
+            </Link>
+
+            <Link
+              to="/payment-history"
+              className={linkClass("/payment-history")}
+            >
+              Payment History
+            </Link>
+          </>
         )}
         <Link to="/blog" className={linkClass("/blog")}>
           Blog
@@ -144,7 +153,10 @@ export default function Component() {
             </div>
           </>
         ) : (
-          <Link to="/" className="whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white transition hover:bg-indigo-600">
+          <Link
+            to="/"
+            className="whitespace-nowrap rounded-full bg-indigo-500 px-5 py-2 text-white transition hover:bg-indigo-600"
+          >
             Login
           </Link>
         )}
@@ -216,13 +228,23 @@ export default function Component() {
             Courses
           </Link>
           {user?.role === "student" && (
-            <Link
-              to="/my-learning"
-              onClick={() => setOpen(false)}
-              className={linkClass("/my-learning")}
-            >
-              My Learning
-            </Link>
+            <>
+              <Link
+                to="/my-learning"
+                onClick={() => setOpen(false)}
+                className={linkClass("/my-learning")}
+              >
+                My Learning
+              </Link>
+
+              <Link
+                to="/payment-history"
+                onClick={() => setOpen(false)}
+                className={linkClass("/payment-history")}
+              >
+                Payment History
+              </Link>
+            </>
           )}
           <Link
             to="/blog"

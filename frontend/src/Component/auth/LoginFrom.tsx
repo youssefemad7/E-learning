@@ -4,8 +4,8 @@ import type { FormEvent } from "react";
 import { useLogin } from "../../features/Auth/useLogin";
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("student@test.com");
+  const [password, setPassword] = useState("123456789");
   const { login, isPending } = useLogin();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -24,15 +24,29 @@ export default function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col py-10">
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto flex w-full max-w-sm flex-col py-10"
+    >
       <div className="mb-6 text-center">
-        <h2 className="text-3xl font-semibold text-[#49BBBD] sm:text-4xl">Login</h2>
-        <p className="mt-2 text-sm text-gray-500">Welcome back! Please login to continue.</p>
+        <h2 className="text-3xl font-semibold text-[#49BBBD] sm:text-4xl">
+          Login
+        </h2>
+        <p className="mt-2 text-sm text-gray-500">
+          Welcome back! Please login to continue.
+        </p>
       </div>
 
       <div className="mb-6 flex w-full items-center gap-2 rounded-full bg-[#49bbbd55] p-1.5">
-        <span className="flex h-10 flex-1 items-center justify-center rounded-full bg-[#49BBBD] text-sm font-semibold text-white shadow-sm">Login</span>
-        <Link to="/register" className="flex h-10 flex-1 items-center justify-center rounded-full text-sm font-semibold text-white/80 transition-colors hover:text-white">Register</Link>
+        <span className="flex h-10 flex-1 items-center justify-center rounded-full bg-[#49BBBD] text-sm font-semibold text-white shadow-sm">
+          Login
+        </span>
+        <Link
+          to="/register"
+          className="flex h-10 flex-1 items-center justify-center rounded-full text-sm font-semibold text-white/80 transition-colors hover:text-white"
+        >
+          Register
+        </Link>
       </div>
 
       <div className="flex h-12 w-full items-center rounded-full border border-gray-300/60 pl-5 transition-all focus-within:border-[#49BBBD] focus-within:ring-1 focus-within:ring-[#49BBBD]/40">
@@ -71,7 +85,12 @@ export default function LoginForm() {
 
       <p className="mt-5 text-center text-sm text-gray-500">
         Don&apos;t have an account?{" "}
-        <Link to="/register" className="font-medium text-[#49BBBD] hover:underline">Register</Link>
+        <Link
+          to="/register"
+          className="font-medium text-[#49BBBD] hover:underline"
+        >
+          Register
+        </Link>
       </p>
     </form>
   );

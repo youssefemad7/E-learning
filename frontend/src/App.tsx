@@ -1,4 +1,10 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+} from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useRestoreSession } from "./features/Auth/useRestoreSession";
 import ProtectedRoute from "./Component/auth/ProtectedRoute";
@@ -17,6 +23,7 @@ import AdminUsersPage from "./Pages/AdminUsersPage";
 import AdminCategoriesPage from "./Pages/AdminCategoriesPage";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
+import PaymentHistoryPage from "./Pages/PaymentHistoryPage";
 
 type Role = "student" | "instructor" | "admin";
 
@@ -38,15 +45,25 @@ const App = () => {
   const { isRestoring, user } = useRestoreSession();
 
   if (isRestoring) {
-    return <div className="grid min-h-screen place-items-center">Checking session...</div>;
+    return (
+      <div className="grid min-h-screen place-items-center">
+        Checking session...
+      </div>
+    );
   }
 
   return (
     <>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={user ? <Navigate to="/home" replace /> : <Login />} />
-          <Route path="/register" element={user ? <Navigate to="/home" replace /> : <Register />} />
+          <Route
+            path="/"
+            element={user ? <Navigate to="/home" replace /> : <Login />}
+          />
+          <Route
+            path="/register"
+            element={user ? <Navigate to="/home" replace /> : <Register />}
+          />
 
           {/* Editorial pages are static UI and do not require an authenticated session. */}
           <Route path="/blog" element={<Blog />} />
@@ -57,31 +74,57 @@ const App = () => {
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:slug" element={<CourseDetailPage />} />
 
-            <Route element={<RoleRoute user={user} allowedRoles={["student"]} />}>
+            <Route
+              element={<RoleRoute user={user} allowedRoles={["student"]} />}
+            >
               <Route path="/my-learning" element={<MyLearning />} />
               <Route path="/learn/:courseId" element={<CourseViewPage />} />
               <Route path="/checkout/:courseId" element={<CheckoutPage />} />
+              <Route path="/payment-history" element={<PaymentHistoryPage />} />
             </Route>
 
-            <Route element={<RoleRoute user={user} allowedRoles={["instructor"]} />}>
+            <Route
+              element={<RoleRoute user={user} allowedRoles={["instructor"]} />}
+            >
               <Route path="/instructor" element={<InstructorDashboardPage />} />
             </Route>
 
             <Route element={<RoleRoute user={user} allowedRoles={["admin"]} />}>
               <Route path="/admin/users" element={<AdminUsersPage />} />
-              <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+              <Route
+                path="/admin/categories"
+                element={<AdminCategoriesPage />}
+              />
               <Route path="/admin/reviews" element={<AdminReviewPage />} />
             </Route>
           </Route>
 
           {/* Legacy prototype URLs redirect to the active course catalog. */}
-          <Route path="/membership" element={<Navigate to="/courses" replace />} />
+          <Route
+            path="/membership"
+            element={<Navigate to="/courses" replace />}
+          />
           <Route path="/search" element={<Navigate to="/courses" replace />} />
-          <Route path="/coursespage" element={<Navigate to="/courses" replace />} />
-          <Route path="/coursecalendar1" element={<Navigate to="/courses" replace />} />
-          <Route path="/coursecalendar2" element={<Navigate to="/courses" replace />} />
-          <Route path="/coursecalendarpage" element={<Navigate to="/courses" replace />} />
-          <Route path="/meetingpage" element={<Navigate to="/courses" replace />} />
+          <Route
+            path="/coursespage"
+            element={<Navigate to="/courses" replace />}
+          />
+          <Route
+            path="/coursecalendar1"
+            element={<Navigate to="/courses" replace />}
+          />
+          <Route
+            path="/coursecalendar2"
+            element={<Navigate to="/courses" replace />}
+          />
+          <Route
+            path="/coursecalendarpage"
+            element={<Navigate to="/courses" replace />}
+          />
+          <Route
+            path="/meetingpage"
+            element={<Navigate to="/courses" replace />}
+          />
           <Route path="*" element={<Navigate to="/courses" replace />} />
         </Routes>
       </BrowserRouter>
