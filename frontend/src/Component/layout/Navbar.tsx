@@ -56,6 +56,11 @@ export default function Component() {
         <Link to="/courses" className={linkClass("/courses")}>
           Courses
         </Link>
+        {user?.role === "student" && (
+          <Link to="/my-learning" className={linkClass("/my-learning")}>
+            My Learning
+          </Link>
+        )}
         <Link to="/blog" className={linkClass("/blog")}>
           Blog
         </Link>
@@ -210,6 +215,15 @@ export default function Component() {
           >
             Courses
           </Link>
+          {user?.role === "student" && (
+            <Link
+              to="/my-learning"
+              onClick={() => setOpen(false)}
+              className={linkClass("/my-learning")}
+            >
+              My Learning
+            </Link>
+          )}
           <Link
             to="/blog"
             onClick={() => setOpen(false)}
