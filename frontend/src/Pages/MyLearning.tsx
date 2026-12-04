@@ -24,7 +24,7 @@ export default function MyLearning() {
 
   // Index progress by course ID so it can be matched to each enrollment.
   const progressByCourseId = new Map(
-    coursesProgress.map((item) => [item.course._id, item]),
+    coursesProgress.map((item) => [item.course._id, item] as const),
   );
 
   const handleRetry = () => {
