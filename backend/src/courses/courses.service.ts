@@ -94,6 +94,46 @@ export class CoursesService {
     }
   }
 
+  private async getCategoryAndDescendantIds(
+    categoryId: string,
+  ): Promise<string[]> {
+    // 1. Validate category ID
+    if (!mongoose.isValidObjectId(categoryId)) {
+      throw new BadRequestException('Invalid Category ID');
+    }
+
+    // 2. Check whether the selected category exists
+    const categoryExists = await this.categoryModel.exists({
+      _id: new mongoose.Types.ObjectId(categoryId),
+    });
+
+    if (!categoryExists) {
+      throw new NotFoundException('Category not found');
+    }
+
+    // 3. Start with the selected category
+    const categoryIds: string[] = [categoryId];
+    let parentIds: string[] = [categoryId];
+
+    // 4. Find all descendants level by level
+    while (parentIds.length > 0) {
+      const children = await this.categoryModel
+        .find({
+          parentCategory: { $in: parentIds },
+        })
+        .select('_id')
+        .lean();
+
+      const childIds = children.map((child) => child._id.toString());
+
+      categoryIds.push(...childIds);
+
+      parentIds = childIds;
+    }
+
+    return categoryIds;
+  }
+
   // Retrieve all courses:
   // - Support pagination and sorting.
   // - Support filtering by category, level, and status.
@@ -120,8 +160,9 @@ export class CoursesService {
     }
     // 1. Add optional filters
     if (category) {
+      const categoryIds = await this.getCategoryAndDescendantIds(category);
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      filters.category = category;
+      filters.category = { $in: categoryIds };
     }
 
     if (level) {
