@@ -9,7 +9,7 @@ import {
   Palette,
   MessageSquare,
 } from "lucide-react";
-import type { ElementType } from "react";
+import { createElement, type ElementType } from "react";
 import { useCategories } from "../../features/Categories/useCategories";
 import type { Category } from "../../services/ApiCategories";
 
@@ -21,6 +21,7 @@ const categoryIcons: Record<string, ElementType> = {
   marketing: Megaphone,
   photography: Camera,
   communication: MessageSquare,
+  education: GraduationCap,
 };
 
 function getCategoryIcon(name: string): ElementType {
@@ -34,7 +35,7 @@ function CategoryCard({
   category: Category;
   featured?: boolean;
 }) {
-  const Icon = getCategoryIcon(category.name);
+  const icon = getCategoryIcon(category.name);
 
   return (
     <Link
@@ -50,10 +51,10 @@ function CategoryCard({
           featured ? "bg-white/20" : "bg-white shadow-sm"
         }`}
       >
-        <Icon
-          aria-hidden="true"
-          className={`h-6 w-6 ${featured ? "text-white" : "text-[#49BBBD]"}`}
-        />
+        {createElement(icon, {
+          "aria-hidden": true,
+          className: `h-6 w-6 ${featured ? "text-white" : "text-[#49BBBD]"}`,
+        })}
       </div>
 
       <h3 className="mb-2 text-lg font-semibold">{category.name}</h3>
@@ -91,7 +92,7 @@ export function CategoriesSection() {
   return (
     <section className="py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="mb-8 text-xl font-semibold text-foreground lg:text-2xl">
+        <h2 className="mb-8 text-3xl font-bold text-foreground lg:text-2xl sm:text-4xl text-center">
           Choose your favourite course from top categories
         </h2>
 
