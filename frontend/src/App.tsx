@@ -5,6 +5,7 @@ import ProtectedRoute from "./Component/auth/ProtectedRoute";
 
 import Home from "./Pages/Home";
 import Courses from "./Pages/Courses";
+import MyLearning from "./Pages/MyLearning";
 import Blog from "./Pages/Blog";
 import BlogDetail from "./Pages/BlogDetail";
 import CheckoutPage from "./Pages/CheckoutPage";
@@ -57,6 +58,7 @@ const App = () => {
             <Route path="/courses/:slug" element={<CourseDetailPage />} />
 
             <Route element={<RoleRoute user={user} allowedRoles={["student"]} />}>
+              <Route path="/my-learning" element={<MyLearning />} />
               <Route path="/learn/:courseId" element={<CourseViewPage />} />
               <Route path="/checkout/:courseId" element={<CheckoutPage />} />
             </Route>
