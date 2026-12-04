@@ -8,6 +8,7 @@ import { Classroom } from "../Component/landing/classroom";
 import { Features } from "../Component/landing/features";
 import { ClassManagement } from "../Component/landing/class-management";
 import { Courses } from "../Component/landing/courses";
+import { CategoriesSection } from "../Component/courses/categories-section";
 import { Testimonials } from "../Component/landing/testimonials";
 import { Blog } from "../Component/landing/blog";
 
@@ -19,6 +20,7 @@ const Home = () => {
       <main className="flex-1">
         <Studying />
         <Success />
+        <CategoriesSection />
         <CloudSoftware />
         <WhatIsTotc />
         <Classroom />
