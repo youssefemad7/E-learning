@@ -1,11 +1,20 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
 import { useCourses } from "../features/Courses/useCourses";
+import {
+  findAll as findAllCoursesApi,
+  type GetCoursesParams,
+} from "../services/ApiCourses";
 import { useCategoryTree } from "../features/Categories/useCategoryTree";
 
-type CategoryNode = { _id: string; name: string; children?: CategoryNode[] };
+type CategoryNode = {
+  _id: string;
+  name: string;
+  children?: CategoryNode[];
+};
 
 const PAGE_SIZE = 12;
 
@@ -24,24 +33,42 @@ export default function Courses() {
   const level = searchParams.get("level") ?? "";
 
   const requestedPage = Number(searchParams.get("page") ?? "1");
+
   const currentPage =
     Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
-  // Fetch the current page plus one extra course.
-  // The extra course tells us whether another page exists.
+  const courseParams: GetCoursesParams = {
+    pageNumber: currentPage,
+    coursePerPage: PAGE_SIZE,
+    ...(category ? { category } : {}),
+    ...(level
+      ? {
+          level: level as "beginner" | "intermediate" | "advanced",
+        }
+      : {}),
+  };
+
+  // Fetch courses for the current page.
   const {
     data: courses = [],
     isPending,
     isError,
     error,
-  } = useCourses({
-    pageNumber: currentPage,
-    coursePerPage: PAGE_SIZE + 1,
-    ...(category ? { category } : {}),
-    ...(level
-      ? { level: level as "beginner" | "intermediate" | "advanced" }
-      : {}),
+  } = useCourses(courseParams);
+
+  // Fetch the next page only when the current page is full.
+  // This tells us whether another page actually exists.
+  const nextPageQuery = useQuery({
+    queryKey: ["courses", "next-page-check", currentPage, category, level],
+    queryFn: () =>
+      findAllCoursesApi({
+        ...courseParams,
+        pageNumber: currentPage + 1,
+      }),
+    enabled: !isPending && !isError && courses.length === PAGE_SIZE,
   });
+
+  const hasNextPage = (nextPageQuery.data?.length ?? 0) > 0;
 
   const { data: categoryTree = [] } = useCategoryTree();
 
@@ -50,25 +77,18 @@ export default function Courses() {
     [categoryTree],
   );
 
-  // The API returns up to 13 courses.
-  // We display only the first 12.
-  const pageCourses = courses.slice(0, PAGE_SIZE);
-
-  // The extra course indicates that there is a next page.
-  const hasNextPage = courses.length > PAGE_SIZE;
-
-  // Search is currently performed on the courses in this page only.
+  // Search is performed on the courses in the current page only.
   const visibleCourses = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    if (!query) return pageCourses;
+    if (!query) return courses;
 
-    return pageCourses.filter((course) =>
+    return courses.filter((course) =>
       [course.title, course.description, course.level].some((value) =>
         value?.toLowerCase().includes(query),
       ),
     );
-  }, [pageCourses, search]);
+  }, [courses, search]);
 
   const updateParams = (updates: Record<string, string>) => {
     const next = new URLSearchParams(searchParams);
@@ -287,7 +307,7 @@ export default function Courses() {
 
                 <button
                   type="button"
-                  disabled={!hasNextPage}
+                  disabled={!hasNextPage || nextPageQuery.isPending}
                   onClick={() =>
                     updateParams({ page: String(currentPage + 1) })
                   }
