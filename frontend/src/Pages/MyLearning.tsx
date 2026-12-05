@@ -4,6 +4,7 @@ import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
 import { useMyCourses } from "../features/enrollments/useMyCourses";
 import { getCourseProgress } from "../services/ApiProgress";
+import { useCancelEnrollment } from "../features/enrollments/useCancelEnrollment";
 
 export default function MyLearning() {
   const {
@@ -12,6 +13,7 @@ export default function MyLearning() {
     isError: enrollmentsError,
     refetch: refetchEnrollments,
   } = useMyCourses();
+  const { cancel, isPending: isCancelling } = useCancelEnrollment();
 
   // Fetch progress for each enrolled course.
   // Uses the same query key and API function as useCourseProgress.
@@ -52,6 +54,16 @@ export default function MyLearning() {
     progressQueries.forEach((query) => {
       void query.refetch();
     });
+  };
+
+  const handleCancelEnrollment = (courseId: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this free course enrollment?",
+    );
+
+    if (!confirmed) return;
+
+    cancel(courseId);
   };
 
   return (
@@ -276,6 +288,18 @@ export default function MyLearning() {
                               →
                             </span>
                           </Link>
+                          {course.price === 0 && (
+                            <button
+                              type="button"
+                              disabled={isCancelling}
+                              onClick={() => handleCancelEnrollment(course._id)}
+                              className="mt-3 w-full rounded-lg border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {isCancelling
+                                ? "Cancelling..."
+                                : "Cancel Enrollment"}
+                            </button>
+                          )}
                         </div>
                       </article>
                     );

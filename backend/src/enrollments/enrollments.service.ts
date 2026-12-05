@@ -161,6 +161,12 @@ export class EnrollmentsService {
     if (!course) {
       throw new NotFoundException('Course not found');
     }
+    // Prevent cancellation of paid course enrollments.
+    if (course.price !== 0) {
+      throw new ForbiddenException(
+        'You are not allowed to cancel a paid course enrollment',
+      );
+    }
     //2. Find the enrollment for this student and course
     const enrollment = await this.enrollmentModel.findOne({
       student: userId,
