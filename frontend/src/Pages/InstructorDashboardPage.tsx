@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import Navbar from "../Component/layout/Navbar";
@@ -14,6 +14,7 @@ import { useCourseLessons } from "../features/Lessons/useCourseLessons";
 import { useCreateLesson } from "../features/Lessons/useCreateLesson";
 import { useDeleteLesson } from "../features/Lessons/useDeleteLesson";
 import { useUpdateLesson } from "../features/Lessons/useUpdateLesson";
+import { useLesson } from "../features/Lessons/useLesson";
 import { useRenameSection } from "../features/Lessons/useRenameSection";
 import { useReorderSections } from "../features/Lessons/useReorderSections";
 import { useReorderLessons } from "../features/Lessons/useReorderLessons";
@@ -90,6 +91,7 @@ export default function InstructorDashboardPage() {
   const { create: createLesson, isPending: creatingLesson } = useCreateLesson();
   const { deleteLesson, isPending: deletingLesson } = useDeleteLesson();
   const { update: updateLesson, isPending: updatingLesson } = useUpdateLesson();
+  const { data: editingLesson, isPending: editingLessonPending, isError: editingLessonError } = useLesson(editingLessonId);
   const { rename: renameSection, isPending: renamingSection } =
     useRenameSection();
   const { reorder: reorderSections, isPending: reorderingSections } =
@@ -127,7 +129,14 @@ export default function InstructorDashboardPage() {
     learningOutcomes: "",
   });
   const [editingLessonId, setEditingLessonId] = useState("");
-  const [editingLessonTitle, setEditingLessonTitle] = useState("");
+  const [editingLessonForm, setEditingLessonForm] = useState({
+    title: "",
+    description: "",
+    videoUrl: "",
+    duration: "10",
+    section: "",
+    isPreview: false,
+  });
   const [editingSectionName, setEditingSectionName] = useState("");
   const [newSectionName, setNewSectionName] = useState("");
 
@@ -232,13 +241,46 @@ export default function InstructorDashboardPage() {
     );
   };
 
+  useEffect(() => {
+    if (!editingLesson || editingLesson._id !== editingLessonId) return;
+
+    setEditingLessonForm({
+      title: editingLesson.title,
+      description: editingLesson.description,
+      videoUrl: editingLesson.videoUrl,
+      duration: String(editingLesson.duration),
+      section: editingLesson.section,
+      isPreview: editingLesson.isPreview,
+    });
+  }, [editingLesson, editingLessonId]);
+
   const handleSaveLesson = (lessonId: string) => {
-    if (!editingLessonTitle.trim() || !selectedCourseId) return;
+    const duration = Number(editingLessonForm.duration);
+
+    if (
+      !editingLessonForm.title.trim() ||
+      !editingLessonForm.description.trim() ||
+      !editingLessonForm.videoUrl.trim() ||
+      !editingLessonForm.section.trim() ||
+      !Number.isInteger(duration) ||
+      duration < 1 ||
+      !selectedCourseId
+    ) {
+      return;
+    }
+
     updateLesson(
       {
         courseId: selectedCourseId,
         lessonId,
-        payload: { title: editingLessonTitle.trim() },
+        payload: {
+          title: editingLessonForm.title.trim(),
+          description: editingLessonForm.description.trim(),
+          videoUrl: editingLessonForm.videoUrl.trim(),
+          duration,
+          section: editingLessonForm.section.trim(),
+          isPreview: editingLessonForm.isPreview,
+        },
       },
       {
         onSuccess: () => setEditingLessonId(""),
@@ -1005,32 +1047,108 @@ export default function InstructorDashboardPage() {
                           className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm"
                         >
                           {editingLessonId === lesson.id ? (
-                            <div className="flex min-w-0 flex-1 flex-wrap gap-2">
-                              <input
-                                value={editingLessonTitle}
-                                onChange={(event) =>
-                                  setEditingLessonTitle(event.target.value)
-                                }
-                                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2"
-                                aria-label="Lesson title"
-                              />
-                              <button
-                                type="button"
-                                disabled={
-                                  updatingLesson || !editingLessonTitle.trim()
-                                }
-                                onClick={() => handleSaveLesson(lesson.id)}
-                                className="rounded-lg bg-[#49BBBD] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
-                              >
-                                Save
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingLessonId("")}
-                                className="rounded-lg border border-border px-3 py-2 text-xs"
-                              >
-                                Cancel
-                              </button>
+                            <div className="min-w-0 flex-1 space-y-3">
+                              {editingLessonPending ? (
+                                <p className="text-xs text-muted-foreground">
+                                  Loading lesson details...
+                                </p>
+                              ) : editingLessonError ? (
+                                <p role="alert" className="text-xs text-red-600">
+                                  Unable to load lesson details. Cancel and try again.
+                                </p>
+                              ) : editingLesson?._id === lesson.id ? (
+                                <>
+                                  <label className="block text-xs font-medium">
+                                    Lesson title
+                                    <input
+                                      required
+                                      value={editingLessonForm.title}
+                                      onChange={(event) =>
+                                        setEditingLessonForm({ ...editingLessonForm, title: event.target.value })
+                                      }
+                                      className={fieldClass}
+                                    />
+                                  </label>
+                                  <label className="block text-xs font-medium">
+                                    Description
+                                    <textarea
+                                      required
+                                      rows={2}
+                                      value={editingLessonForm.description}
+                                      onChange={(event) =>
+                                        setEditingLessonForm({ ...editingLessonForm, description: event.target.value })
+                                      }
+                                      className={fieldClass}
+                                    />
+                                  </label>
+                                  <label className="block text-xs font-medium">
+                                    Video URL
+                                    <input
+                                      required
+                                      type="url"
+                                      value={editingLessonForm.videoUrl}
+                                      onChange={(event) =>
+                                        setEditingLessonForm({ ...editingLessonForm, videoUrl: event.target.value })
+                                      }
+                                      className={fieldClass}
+                                    />
+                                  </label>
+                                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <label className="block text-xs font-medium">
+                                      Section
+                                      <input
+                                        required
+                                        value={editingLessonForm.section}
+                                        onChange={(event) =>
+                                          setEditingLessonForm({ ...editingLessonForm, section: event.target.value })
+                                        }
+                                        className={fieldClass}
+                                      />
+                                    </label>
+                                    <label className="block text-xs font-medium">
+                                      Duration (minutes)
+                                      <input
+                                        required
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        value={editingLessonForm.duration}
+                                        onChange={(event) =>
+                                          setEditingLessonForm({ ...editingLessonForm, duration: event.target.value })
+                                        }
+                                        className={fieldClass}
+                                      />
+                                    </label>
+                                  </div>
+                                  <label className="flex items-center gap-2 text-xs">
+                                    <input
+                                      type="checkbox"
+                                      checked={editingLessonForm.isPreview}
+                                      onChange={(event) =>
+                                        setEditingLessonForm({ ...editingLessonForm, isPreview: event.target.checked })
+                                      }
+                                    />
+                                    Allow free preview
+                                  </label>
+                                </>
+                              ) : null}
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  disabled={updatingLesson || editingLessonPending || !editingLesson || editingLesson._id !== lesson.id}
+                                  onClick={() => handleSaveLesson(lesson.id)}
+                                  className="rounded-lg bg-[#49BBBD] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                                >
+                                  {updatingLesson ? "Saving..." : "Save"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingLessonId("")}
+                                  className="rounded-lg border border-border px-3 py-2 text-xs"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
                             </div>
                           ) : (
                             <div className="min-w-0 flex-1">
@@ -1074,7 +1192,14 @@ export default function InstructorDashboardPage() {
                                 type="button"
                                 onClick={() => {
                                   setEditingLessonId(lesson.id);
-                                  setEditingLessonTitle(lesson.title);
+                                  setEditingLessonForm({
+                                    title: lesson.title,
+                                    description: "",
+                                    videoUrl: "",
+                                    duration: String(lesson.duration),
+                                    section: section.name,
+                                    isPreview: lesson.isPreview,
+                                  });
                                 }}
                                 className="text-xs font-semibold text-[#159b9d]"
                               >
