@@ -29,6 +29,9 @@ export function useUpdateLesson() {
         queryKey: ["lessons", "curriculum", variables.courseId],
       });
 
+      // Lesson changes may move a published course back to pending review.
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
+
       queryClient.invalidateQueries({
         queryKey: ["lessons", "detail", variables.lessonId],
       });
