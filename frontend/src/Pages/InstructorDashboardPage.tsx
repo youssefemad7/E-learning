@@ -91,7 +91,6 @@ export default function InstructorDashboardPage() {
   const { create: createLesson, isPending: creatingLesson } = useCreateLesson();
   const { deleteLesson, isPending: deletingLesson } = useDeleteLesson();
   const { update: updateLesson, isPending: updatingLesson } = useUpdateLesson();
-  const { data: editingLesson, isPending: editingLessonPending, isError: editingLessonError } = useLesson(editingLessonId);
   const { rename: renameSection, isPending: renamingSection } =
     useRenameSection();
   const { reorder: reorderSections, isPending: reorderingSections } =
@@ -139,6 +138,7 @@ export default function InstructorDashboardPage() {
   });
   const [editingSectionName, setEditingSectionName] = useState("");
   const [newSectionName, setNewSectionName] = useState("");
+  const { data: editingLesson, isPending: editingLessonPending, isError: editingLessonError } = useLesson(editingLessonId);
 
   const handleCreateCourse = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
