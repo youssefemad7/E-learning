@@ -40,12 +40,17 @@ export default function CourseViewPage() {
     [curriculum],
   );
   const [currentLessonId, setCurrentLessonId] = useState("");
-  const activeLessonId = currentLessonId || allLessons[0]?.id || "";
+  const visibleLessons = isEnrolled
+    ? allLessons
+    : allLessons.filter((lesson) => lesson.isPreview);
+  const activeLessonId = visibleLessons.some((lesson) => lesson.id === currentLessonId)
+    ? currentLessonId
+    : visibleLessons[0]?.id ?? "";
   const {
     data: currentLesson,
     isPending: lessonPending,
     isError: lessonError,
-  } = useLesson(isEnrolled ? activeLessonId : "");
+  } = useLesson(activeLessonId);
 
   const progressByLesson = new Map(
     (progress?.lessons ?? []).map(
@@ -53,7 +58,7 @@ export default function CourseViewPage() {
     ),
   );
   const isCompleted = progressByLesson.get(activeLessonId) ?? false;
-  const activeIndex = allLessons.findIndex(
+  const activeIndex = visibleLessons.findIndex(
     (lesson) => lesson.id === activeLessonId,
   );
 
@@ -100,7 +105,9 @@ export default function CourseViewPage() {
       </div>
     );
   }
-  if (!isEnrolled) return <Navigate to={`/courses/${course.slug}`} replace />;
+  if (!isEnrolled && visibleLessons.length === 0) {
+    return <Navigate to={`/courses/${course.slug}`} replace />;
+  }
 
   const handleToggleCompletion = () => {
     if (!currentLesson) return;
@@ -131,16 +138,24 @@ export default function CourseViewPage() {
             </p>
           </div>
           <div className="min-w-44">
-            <div className="mb-2 flex justify-between text-xs">
-              <span>Course progress</span>
-              <span>{progress?.progressPercentage ?? 0}%</span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/20">
-              <div
-                className="h-full bg-[#49BBBD] transition-all"
-                style={{ width: `${progress?.progressPercentage ?? 0}%` }}
-              />
-            </div>
+            {isEnrolled ? (
+              <>
+                <div className="mb-2 flex justify-between text-xs">
+                  <span>Course progress</span>
+                  <span>{progress?.progressPercentage ?? 0}%</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/20">
+                  <div
+                    className="h-full bg-[#49BBBD] transition-all"
+                    style={{ width: `${progress?.progressPercentage ?? 0}%` }}
+                  />
+                </div>
+              </>
+            ) : (
+              <span className="text-sm font-semibold text-white/80">
+                Free preview mode
+              </span>
+            )}
           </div>
         </div>
       </header>
@@ -157,7 +172,9 @@ export default function CourseViewPage() {
             <section key={section.name} className="mb-5">
               <h3 className="mb-2 text-sm font-semibold">{section.name}</h3>
               <div className="space-y-1">
-                {section.lessons.map((lesson) => {
+                {section.lessons
+                  .filter((lesson) => isEnrolled || lesson.isPreview)
+                  .map((lesson) => {
                   const done = progressByLesson.get(lesson.id) ?? false;
                   return (
                     <button
@@ -222,21 +239,23 @@ export default function CourseViewPage() {
                     {currentLesson.description}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={updating}
-                  onClick={handleToggleCompletion}
-                  aria-pressed={isCompleted}
-                  className={`shrink-0 rounded-lg px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 ${isCompleted ? "bg-slate-600 hover:bg-slate-700" : "bg-[#49BBBD] hover:bg-[#3da9ab]"}`}
-                >
-                  {updating
-                    ? "Saving..."
-                    : isCompleted
-                      ? "Mark as incomplete"
-                      : "Mark as complete"}
-                </button>
+                {isEnrolled && (
+                  <button
+                    type="button"
+                    disabled={updating}
+                    onClick={handleToggleCompletion}
+                    aria-pressed={isCompleted}
+                    className={`shrink-0 rounded-lg px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 ${isCompleted ? "bg-slate-600 hover:bg-slate-700" : "bg-[#49BBBD] hover:bg-[#3da9ab]"}`}
+                  >
+                    {updating
+                      ? "Saving..."
+                      : isCompleted
+                        ? "Mark as incomplete"
+                        : "Mark as complete"}
+                  </button>
+                )}
               </div>
-              {progressError && (
+              {isEnrolled && progressError && (
                 <p role="alert" className="mt-3 text-sm text-red-600">
                   Progress could not be refreshed. Please try again.
                 </p>
@@ -246,7 +265,7 @@ export default function CourseViewPage() {
                   type="button"
                   disabled={activeIndex <= 0}
                   onClick={() =>
-                    setCurrentLessonId(allLessons[activeIndex - 1].id)
+                    setCurrentLessonId(visibleLessons[activeIndex - 1].id)
                   }
                   className="text-sm font-semibold disabled:opacity-40"
                 >
@@ -255,10 +274,10 @@ export default function CourseViewPage() {
                 <button
                   type="button"
                   disabled={
-                    activeIndex < 0 || activeIndex >= allLessons.length - 1
+                    activeIndex < 0 || activeIndex >= visibleLessons.length - 1
                   }
                   onClick={() =>
-                    setCurrentLessonId(allLessons[activeIndex + 1].id)
+                    setCurrentLessonId(visibleLessons[activeIndex + 1].id)
                   }
                   className="text-sm font-semibold disabled:opacity-40"
                 >
