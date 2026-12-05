@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
@@ -16,7 +17,12 @@ import { useUpdateLesson } from "../features/Lessons/useUpdateLesson";
 import { useRenameSection } from "../features/Lessons/useRenameSection";
 import { useReorderSections } from "../features/Lessons/useReorderSections";
 import { useReorderLessons } from "../features/Lessons/useReorderLessons";
-import type { CreateCoursePayload, CourseLevel } from "../services/ApiCourses";
+import {
+  findAll as findAllCoursesApi,
+  type CreateCoursePayload,
+  type CourseLevel,
+  type GetCoursesParams,
+} from "../services/ApiCourses";
 
 type CategoryNode = { _id: string; name: string; children?: CategoryNode[] };
 type CurriculumLesson = {
@@ -35,15 +41,36 @@ function flatten(nodes: CategoryNode[]): CategoryNode[] {
   return nodes.flatMap((node) => [node, ...flatten(node.children ?? [])]);
 }
 
+const PAGE_SIZE = 50;
+
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm";
 
 export default function InstructorDashboardPage() {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const courseParams: GetCoursesParams = {
+    pageNumber: currentPage,
+    coursePerPage: PAGE_SIZE,
+  };
+
   const {
     data: courses = [],
     isPending,
     isError: coursesError,
-  } = useCourses({ coursePerPage: 50 });
+  } = useCourses(courseParams);
+
+  const nextPageQuery = useQuery({
+    queryKey: ["courses", "instructor-next-page-check", currentPage],
+    queryFn: () =>
+      findAllCoursesApi({
+        ...courseParams,
+        pageNumber: currentPage + 1,
+      }),
+    enabled: !isPending && !coursesError && courses.length === PAGE_SIZE,
+  });
+
+  const hasNextPage = (nextPageQuery.data?.length ?? 0) > 0;
   const { data: tree = [], isError: categoriesError } = useCategoryTree();
   const categories = flatten(tree as CategoryNode[]);
 
@@ -715,6 +742,41 @@ export default function InstructorDashboardPage() {
                     </article>
                   ))}
                 </div>
+              )}
+
+              {!isPending && !coursesError && courses.length > 0 && (
+                <nav
+                  aria-label="Instructor course pages"
+                  className="mt-6 flex flex-wrap items-center justify-center gap-4"
+                >
+                  <button
+                    type="button"
+                    disabled={currentPage === 1}
+                    onClick={() => {
+                      setCurrentPage((page) => page - 1);
+                      setSelectedCourseId("");
+                    }}
+                    className="rounded-lg border border-border px-4 py-2 text-sm disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Page {currentPage}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={!hasNextPage || nextPageQuery.isPending}
+                    onClick={() => {
+                      setCurrentPage((page) => page + 1);
+                      setSelectedCourseId("");
+                    }}
+                    className="rounded-lg border border-border px-4 py-2 text-sm disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </nav>
               )}
             </section>
 
