@@ -207,7 +207,8 @@ export default function CourseDetailPage() {
                           ? "Enroll for free"
                           : "Buy course"}
                 </button>
-                {!isEnrolled &&
+                {!checkingEnrollment &&
+                  !isEnrolled &&
                   curriculum?.sections.some((section) =>
                     section.lessons.some((lesson) => lesson.isPreview),
                   ) && (
