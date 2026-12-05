@@ -23,6 +23,9 @@ export function useDeleteLesson() {
       queryClient.invalidateQueries({
         queryKey: ["lessons", "curriculum", variables.courseId],
       });
+
+      // Lesson changes may move a published course back to pending review.
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
       toast.success("Lesson deleted successfully.");
 
       queryClient.removeQueries({
