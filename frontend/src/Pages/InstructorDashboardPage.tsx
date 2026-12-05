@@ -41,7 +41,7 @@ function flatten(nodes: CategoryNode[]): CategoryNode[] {
   return nodes.flatMap((node) => [node, ...flatten(node.children ?? [])]);
 }
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 5;
 
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm";

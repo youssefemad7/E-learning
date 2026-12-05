@@ -11,7 +11,7 @@ import {
   type GetCoursesParams,
 } from "../services/ApiCourses";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 15;
 
 export default function AdminReviewPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -22,11 +22,7 @@ export default function AdminReviewPage() {
     coursePerPage: PAGE_SIZE,
   };
 
-  const {
-    data: courses = [],
-    isPending,
-    isError,
-  } = useCourses(courseParams);
+  const { data: courses = [], isPending, isError } = useCourses(courseParams);
 
   const nextPageQuery = useQuery({
     queryKey: ["courses", "admin-review-next-page-check", currentPage],
