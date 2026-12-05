@@ -89,8 +89,16 @@ export default function InstructorDashboardPage() {
     isPreview: false,
   });
   const [editingCourseId, setEditingCourseId] = useState("");
-  const [editingCourseTitle, setEditingCourseTitle] = useState("");
-  const [editingCourseDescription, setEditingCourseDescription] = useState("");
+  const [editingCourseForm, setEditingCourseForm] = useState({
+    title: "",
+    description: "",
+    thumbnail: "",
+    price: "0",
+    level: "beginner" as CourseLevel,
+    category: "",
+    requirements: "",
+    learningOutcomes: "",
+  });
   const [editingLessonId, setEditingLessonId] = useState("");
   const [editingLessonTitle, setEditingLessonTitle] = useState("");
   const [editingSectionName, setEditingSectionName] = useState("");
@@ -152,13 +160,43 @@ export default function InstructorDashboardPage() {
   };
 
   const handleSaveCourse = (courseId: string) => {
-    if (!editingCourseTitle.trim() || !editingCourseDescription.trim()) return;
+    const requirements = editingCourseForm.requirements
+      .split("\n")
+      .map((value) => value.trim())
+      .filter(Boolean);
+
+    const learningOutcomes = editingCourseForm.learningOutcomes
+      .split("\n")
+      .map((value) => value.trim())
+      .filter(Boolean);
+
+    const price = Number(editingCourseForm.price);
+
+    if (
+      !editingCourseForm.title.trim() ||
+      !editingCourseForm.description.trim() ||
+      !editingCourseForm.thumbnail.trim() ||
+      !editingCourseForm.category ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      requirements.length === 0 ||
+      learningOutcomes.length === 0
+    ) {
+      return;
+    }
+
     updateCourse(
       {
         id: courseId,
         payload: {
-          title: editingCourseTitle.trim(),
-          description: editingCourseDescription.trim(),
+          title: editingCourseForm.title.trim(),
+          description: editingCourseForm.description.trim(),
+          thumbnail: editingCourseForm.thumbnail.trim(),
+          price,
+          level: editingCourseForm.level,
+          category: editingCourseForm.category,
+          requirements,
+          learningOutcomes,
         },
       },
       {
@@ -415,24 +453,155 @@ export default function InstructorDashboardPage() {
                           <label className="block text-sm font-medium">
                             Course title
                             <input
-                              value={editingCourseTitle}
+                              required
+                              minLength={8}
+                              maxLength={120}
+                              value={editingCourseForm.title}
                               onChange={(event) =>
-                                setEditingCourseTitle(event.target.value)
+                                setEditingCourseForm({
+                                  ...editingCourseForm,
+                                  title: event.target.value,
+                                })
                               }
                               className={fieldClass}
                             />
                           </label>
+
                           <label className="block text-sm font-medium">
                             Description
                             <textarea
+                              required
+                              minLength={16}
                               rows={3}
-                              value={editingCourseDescription}
+                              value={editingCourseForm.description}
                               onChange={(event) =>
-                                setEditingCourseDescription(event.target.value)
+                                setEditingCourseForm({
+                                  ...editingCourseForm,
+                                  description: event.target.value,
+                                })
                               }
                               className={fieldClass}
                             />
                           </label>
+
+                          <label className="block text-sm font-medium">
+                            Thumbnail URL
+                            <input
+                              required
+                              type="url"
+                              value={editingCourseForm.thumbnail}
+                              onChange={(event) =>
+                                setEditingCourseForm({
+                                  ...editingCourseForm,
+                                  thumbnail: event.target.value,
+                                })
+                              }
+                              className={fieldClass}
+                            />
+                          </label>
+
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <label className="block text-sm font-medium">
+                              Price (EGP)
+                              <input
+                                required
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={editingCourseForm.price}
+                                onChange={(event) =>
+                                  setEditingCourseForm({
+                                    ...editingCourseForm,
+                                    price: event.target.value,
+                                  })
+                                }
+                                className={fieldClass}
+                              />
+                            </label>
+
+                            <label className="block text-sm font-medium">
+                              Level
+                              <select
+                                value={editingCourseForm.level}
+                                onChange={(event) =>
+                                  setEditingCourseForm({
+                                    ...editingCourseForm,
+                                    level: event.target.value as CourseLevel,
+                                  })
+                                }
+                                className={fieldClass}
+                              >
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">
+                                  Intermediate
+                                </option>
+                                <option value="advanced">Advanced</option>
+                              </select>
+                            </label>
+                          </div>
+
+                          <label className="block text-sm font-medium">
+                            Category
+                            <select
+                              required
+                              value={editingCourseForm.category}
+                              onChange={(event) =>
+                                setEditingCourseForm({
+                                  ...editingCourseForm,
+                                  category: event.target.value,
+                                })
+                              }
+                              className={fieldClass}
+                            >
+                              <option value="">Choose category</option>
+                              {categories.map((item) => (
+                                <option key={item._id} value={item._id}>
+                                  {item.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+
+                          <label className="block text-sm font-medium">
+                            Requirements
+                            <span className="font-normal text-muted-foreground">
+                              {" "}
+                              (one per line)
+                            </span>
+                            <textarea
+                              required
+                              rows={3}
+                              value={editingCourseForm.requirements}
+                              onChange={(event) =>
+                                setEditingCourseForm({
+                                  ...editingCourseForm,
+                                  requirements: event.target.value,
+                                })
+                              }
+                              className={fieldClass}
+                            />
+                          </label>
+
+                          <label className="block text-sm font-medium">
+                            Learning outcomes
+                            <span className="font-normal text-muted-foreground">
+                              {" "}
+                              (one per line)
+                            </span>
+                            <textarea
+                              required
+                              rows={3}
+                              value={editingCourseForm.learningOutcomes}
+                              onChange={(event) =>
+                                setEditingCourseForm({
+                                  ...editingCourseForm,
+                                  learningOutcomes: event.target.value,
+                                })
+                              }
+                              className={fieldClass}
+                            />
+                          </label>
+
                           <div className="flex justify-end gap-2">
                             <button
                               type="button"
@@ -441,9 +610,12 @@ export default function InstructorDashboardPage() {
                             >
                               Cancel
                             </button>
+
                             <button
                               type="button"
-                              disabled={updatingCourse}
+                              disabled={
+                                updatingCourse || categories.length === 0
+                              }
                               onClick={() => handleSaveCourse(course._id)}
                               className="rounded-lg bg-[#49BBBD] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                             >
@@ -477,8 +649,18 @@ export default function InstructorDashboardPage() {
                               type="button"
                               onClick={() => {
                                 setEditingCourseId(course._id);
-                                setEditingCourseTitle(course.title);
-                                setEditingCourseDescription(course.description);
+
+                                setEditingCourseForm({
+                                  title: course.title,
+                                  description: course.description,
+                                  thumbnail: course.thumbnail,
+                                  price: String(course.price),
+                                  level: course.level,
+                                  category: course.category,
+                                  requirements: course.requirements.join("\n"),
+                                  learningOutcomes:
+                                    course.learningOutcomes.join("\n"),
+                                });
                               }}
                               className="rounded-md border border-border px-3 py-2 text-xs font-semibold"
                             >
