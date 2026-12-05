@@ -65,12 +65,10 @@ const App = () => {
             element={user ? <Navigate to="/home" replace /> : <Register />}
           />
 
-          {/* Editorial pages are static UI and do not require an authenticated session. */}
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blogdetail" element={<BlogDetail />} />
-
           <Route element={<ProtectedRoute user={user} />}>
             <Route path="/home" element={<Home />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blogdetail" element={<BlogDetail />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/courses/:slug" element={<CourseDetailPage />} />
 
