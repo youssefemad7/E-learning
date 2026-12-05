@@ -43,14 +43,18 @@ export default function CourseViewPage() {
   const visibleLessons = isEnrolled
     ? allLessons
     : allLessons.filter((lesson) => lesson.isPreview);
-  const activeLessonId = visibleLessons.some((lesson) => lesson.id === currentLessonId)
+  const activeLessonId = visibleLessons.some(
+    (lesson) => lesson.id === currentLessonId,
+  )
     ? currentLessonId
     : visibleLessons[0]?.id ?? "";
   const {
     data: currentLesson,
     isPending: lessonPending,
     isError: lessonError,
-  } = useLesson(activeLessonId);
+  } = useLesson(
+    !enrollmentPending && !enrollmentError ? activeLessonId : "",
+  );
 
   const progressByLesson = new Map(
     (progress?.lessons ?? []).map(
