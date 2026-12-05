@@ -27,6 +27,9 @@ export function useCreateLesson() {
         queryKey: ["lessons", "curriculum", variables.courseId],
       });
 
+      // Lesson changes may move a published course back to pending review.
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
+
       toast.success("Lesson created successfully.");
     },
 
