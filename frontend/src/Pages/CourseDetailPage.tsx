@@ -191,21 +191,34 @@ export default function CourseDetailPage() {
               One-time course access
             </p>
             {user?.role === "student" ? (
-              <button
-                disabled={checkingEnrollment || enrollmentError || enrolling}
-                onClick={handlePrimaryAction}
-                className="w-full mt-6 rounded-xl bg-[#49BBBD] hover:bg-[#3da9ab] disabled:opacity-60 text-white font-semibold py-3"
-              >
-                {enrollmentError
-                  ? "Unable to verify enrollment"
-                  : checkingEnrollment || enrolling
-                    ? "Please wait..."
-                    : isEnrolled
-                      ? "Continue learning"
-                      : course.price === 0
-                        ? "Enroll for free"
-                        : "Buy course"}
-              </button>
+              <>
+                <button
+                  disabled={checkingEnrollment || enrollmentError || enrolling}
+                  onClick={handlePrimaryAction}
+                  className="w-full mt-6 rounded-xl bg-[#49BBBD] hover:bg-[#3da9ab] disabled:opacity-60 text-white font-semibold py-3"
+                >
+                  {enrollmentError
+                    ? "Unable to verify enrollment"
+                    : checkingEnrollment || enrolling
+                      ? "Please wait..."
+                      : isEnrolled
+                        ? "Continue learning"
+                        : course.price === 0
+                          ? "Enroll for free"
+                          : "Buy course"}
+                </button>
+                {!isEnrolled &&
+                  curriculum?.sections.some((section) =>
+                    section.lessons.some((lesson) => lesson.isPreview),
+                  ) && (
+                    <Link
+                      to={`/learn/${course._id}`}
+                      className="mt-3 block w-full rounded-xl border border-[#49BBBD] py-3 text-center font-semibold text-[#159b9d] hover:bg-[#49BBBD]/5"
+                    >
+                      Watch free preview
+                    </Link>
+                  )}
+              </>
             ) : !user ? (
               <div className="mt-6 space-y-3">
                 <p className="text-center text-sm text-muted-foreground">
