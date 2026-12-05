@@ -18,6 +18,29 @@ export default function AdminCategoriesPage() {
   const [editingId, setEditingId] = useState("");
   const [editingName, setEditingName] = useState("");
   const [editingDescription, setEditingDescription] = useState("");
+  const [editingParentCategory, setEditingParentCategory] = useState("");
+
+  const getDescendantIds = (categoryId: string) => {
+    const descendants = new Set<string>();
+    let currentParentIds = [categoryId];
+
+    while (currentParentIds.length > 0) {
+      const children = categories.filter(
+        (category) =>
+          category.parentCategory &&
+          currentParentIds.includes(category.parentCategory),
+      );
+
+      const childIds = children
+        .filter((category) => !descendants.has(category._id))
+        .map((category) => category._id);
+
+      childIds.forEach((id) => descendants.add(id));
+      currentParentIds = childIds;
+    }
+
+    return descendants;
+  };
 
   const handleCreate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,10 +64,12 @@ export default function AdminCategoriesPage() {
     categoryId: string,
     currentName: string,
     currentDescription: string,
+    currentParentCategory: string | null,
   ) => {
     setEditingId(categoryId);
     setEditingName(currentName);
     setEditingDescription(currentDescription);
+    setEditingParentCategory(currentParentCategory ?? "");
   };
 
   const saveEdit = (categoryId: string) => {
@@ -55,6 +80,7 @@ export default function AdminCategoriesPage() {
         payload: {
           name: editingName.trim(),
           description: editingDescription.trim(),
+          parentCategory: editingParentCategory || null,
         },
       },
       { onSuccess: () => setEditingId("") },
@@ -175,6 +201,38 @@ export default function AdminCategoriesPage() {
                             className="mt-1 w-full rounded-lg border border-border bg-background p-3"
                           />
                         </label>
+                        <label className="block text-sm font-medium">
+                          Parent category
+                          <select
+                            value={editingParentCategory}
+                            onChange={(event) =>
+                              setEditingParentCategory(event.target.value)
+                            }
+                            className="mt-1 w-full rounded-lg border border-border bg-background p-3"
+                          >
+                            <option value="">No parent (root category)</option>
+
+                            {categories
+                              .filter((candidate) => {
+                                const descendants = getDescendantIds(
+                                  category._id,
+                                );
+
+                                return (
+                                  candidate._id !== category._id &&
+                                  !descendants.has(candidate._id)
+                                );
+                              })
+                              .map((candidate) => (
+                                <option
+                                  key={candidate._id}
+                                  value={candidate._id}
+                                >
+                                  {candidate.name}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
                         <div className="flex flex-wrap justify-end gap-2">
                           <button
                             type="button"
@@ -218,6 +276,7 @@ export default function AdminCategoriesPage() {
                                 category._id,
                                 category.name,
                                 category.description ?? "",
+                                category.parentCategory,
                               )
                             }
                             className="rounded-lg border border-border px-3 py-2 text-xs font-semibold"
