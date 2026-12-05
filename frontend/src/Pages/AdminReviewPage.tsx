@@ -1,17 +1,44 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Navbar from "../Component/layout/Navbar";
 import Footer from "../Component/layout/Footer";
 import { useCourses } from "../features/Courses/useCourses";
 import { useApproveCourse } from "../features/Courses/useApproveCourse";
 import { useRejectCourse } from "../features/Courses/useRejectCourse";
 import { useUsers } from "../features/Users/useUsers";
+import {
+  findAll as findAllCoursesApi,
+  type GetCoursesParams,
+} from "../services/ApiCourses";
+
+const PAGE_SIZE = 50;
 
 export default function AdminReviewPage() {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const courseParams: GetCoursesParams = {
+    status: "pending_review",
+    pageNumber: currentPage,
+    coursePerPage: PAGE_SIZE,
+  };
+
   const {
     data: courses = [],
     isPending,
     isError,
-  } = useCourses({ status: "pending_review", coursePerPage: 50 });
+  } = useCourses(courseParams);
+
+  const nextPageQuery = useQuery({
+    queryKey: ["courses", "admin-review-next-page-check", currentPage],
+    queryFn: () =>
+      findAllCoursesApi({
+        ...courseParams,
+        pageNumber: currentPage + 1,
+      }),
+    enabled: !isPending && !isError && courses.length === PAGE_SIZE,
+  });
+
+  const hasNextPage = (nextPageQuery.data?.length ?? 0) > 0;
   const { approve, isPending: approving } = useApproveCourse();
   const { reject, isPending: rejecting } = useRejectCourse();
   const { data: users = [] } = useUsers();
@@ -138,10 +165,19 @@ export default function AdminReviewPage() {
                           !(reasons[course._id] ?? "").trim()
                         }
                         onClick={() =>
-                          reject({
-                            id: course._id,
-                            reason: reasons[course._id].trim(),
-                          })
+                          reject(
+                            {
+                              id: course._id,
+                              reason: reasons[course._id].trim(),
+                            },
+                            {
+                              onSuccess: () => {
+                                if (courses.length === 1 && currentPage > 1) {
+                                  setCurrentPage((page) => page - 1);
+                                }
+                              },
+                            },
+                          )
                         }
                         className="rounded-lg border border-red-200 text-red-600 px-5 py-2.5 font-semibold disabled:opacity-40"
                       >
@@ -149,7 +185,15 @@ export default function AdminReviewPage() {
                       </button>
                       <button
                         disabled={approving || rejecting}
-                        onClick={() => approve(course._id)}
+                        onClick={() =>
+                          approve(course._id, {
+                            onSuccess: () => {
+                              if (courses.length === 1 && currentPage > 1) {
+                                setCurrentPage((page) => page - 1);
+                              }
+                            },
+                          })
+                        }
                         className="rounded-lg bg-[#49BBBD] text-white px-5 py-2.5 font-semibold disabled:opacity-50"
                       >
                         Approve & publish
@@ -160,6 +204,35 @@ export default function AdminReviewPage() {
               );
             })}
           </div>
+
+          {!isPending && !isError && courses.length > 0 && (
+            <nav
+              aria-label="Admin review pages"
+              className="mt-8 flex flex-wrap items-center justify-center gap-4"
+            >
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((page) => page - 1)}
+                className="rounded-lg border border-border px-4 py-2 text-sm disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <span className="text-sm font-medium text-muted-foreground">
+                Page {currentPage}
+              </span>
+
+              <button
+                type="button"
+                disabled={!hasNextPage || nextPageQuery.isPending}
+                onClick={() => setCurrentPage((page) => page + 1)}
+                className="rounded-lg border border-border px-4 py-2 text-sm disabled:opacity-40"
+              >
+                Next
+              </button>
+            </nav>
+          )}
         </div>
       </main>
       <Footer />
