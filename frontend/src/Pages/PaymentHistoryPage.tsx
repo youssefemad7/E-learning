@@ -179,12 +179,19 @@ export default function PaymentHistoryPage() {
                         {formatAmount(payment.amount, payment.currency)}
                       </p>
 
+                      <Link
+                        to={`/payment-history/${payment._id}`}
+                        className="text-sm font-semibold text-[#159b9d] transition hover:text-[#117f81]"
+                      >
+                        View payment details →
+                      </Link>
+
                       {payment.course?.slug && (
                         <Link
                           to={`/courses/${payment.course.slug}`}
-                          className="text-sm font-semibold text-[#159b9d] transition hover:text-[#117f81]"
+                          className="text-sm font-medium text-muted-foreground transition hover:text-[#159b9d]"
                         >
-                          View course →
+                          View course
                         </Link>
                       )}
                     </div>
