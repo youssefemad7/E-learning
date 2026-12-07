@@ -29,6 +29,7 @@ export default function CourseViewPage() {
     data: progress,
     isPending: progressPending,
     isError: progressError,
+    refetch: refetchProgress,
   } = useCourseProgress(isEnrolled ? courseId : "");
   const { update, isPending: updating } = useUpdateLessonProgress();
 
@@ -47,14 +48,12 @@ export default function CourseViewPage() {
     (lesson) => lesson.id === currentLessonId,
   )
     ? currentLessonId
-    : visibleLessons[0]?.id ?? "";
+    : (visibleLessons[0]?.id ?? "");
   const {
     data: currentLesson,
     isPending: lessonPending,
     isError: lessonError,
-  } = useLesson(
-    !enrollmentPending && !enrollmentError ? activeLessonId : "",
-  );
+  } = useLesson(!enrollmentPending && !enrollmentError ? activeLessonId : "");
 
   const progressByLesson = new Map(
     (progress?.lessons ?? []).map(
@@ -179,27 +178,27 @@ export default function CourseViewPage() {
                 {section.lessons
                   .filter((lesson) => isEnrolled || lesson.isPreview)
                   .map((lesson) => {
-                  const done = progressByLesson.get(lesson.id) ?? false;
-                  return (
-                    <button
-                      key={lesson.id}
-                      type="button"
-                      onClick={() => setCurrentLessonId(lesson.id)}
-                      aria-current={
-                        activeLessonId === lesson.id ? "true" : undefined
-                      }
-                      className={`flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm ${activeLessonId === lesson.id ? "bg-[#49BBBD] text-white" : "hover:bg-muted"}`}
-                    >
-                      <span aria-label={done ? "Completed" : "Not completed"}>
-                        {done ? "✓" : "○"}
-                      </span>
-                      <span className="min-w-0 flex-1">{lesson.title}</span>
-                      <span className="text-xs opacity-70">
-                        {lesson.duration}m
-                      </span>
-                    </button>
-                  );
-                })}
+                    const done = progressByLesson.get(lesson.id) ?? false;
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        onClick={() => setCurrentLessonId(lesson.id)}
+                        aria-current={
+                          activeLessonId === lesson.id ? "true" : undefined
+                        }
+                        className={`flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm ${activeLessonId === lesson.id ? "bg-[#49BBBD] text-white" : "hover:bg-muted"}`}
+                      >
+                        <span aria-label={done ? "Completed" : "Not completed"}>
+                          {done ? "✓" : "○"}
+                        </span>
+                        <span className="min-w-0 flex-1">{lesson.title}</span>
+                        <span className="text-xs opacity-70">
+                          {lesson.duration}m
+                        </span>
+                      </button>
+                    );
+                  })}
               </div>
             </section>
           ))}
@@ -260,9 +259,21 @@ export default function CourseViewPage() {
                 )}
               </div>
               {isEnrolled && progressError && (
-                <p role="alert" className="mt-3 text-sm text-red-600">
-                  Progress could not be refreshed. Please try again.
-                </p>
+                <div
+                  role="alert"
+                  className="mt-3 flex flex-wrap items-center gap-3 text-sm"
+                >
+                  <p className="text-red-600">Progress could not be loaded.</p>
+
+                  <button
+                    type="button"
+                    onClick={() => refetchProgress()}
+                    disabled={progressPending}
+                    className="font-semibold text-[#159b9d] hover:underline disabled:opacity-50"
+                  >
+                    {progressPending ? "Retrying..." : "Retry"}
+                  </button>
+                </div>
               )}
               <div className="mt-10 flex justify-between border-t border-border pt-5">
                 <button
