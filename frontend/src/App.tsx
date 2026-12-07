@@ -24,6 +24,7 @@ import AdminCategoriesPage from "./Pages/AdminCategoriesPage";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
 import PaymentHistoryPage from "./Pages/PaymentHistoryPage";
+import PaymentDetailsPage from "./Pages/PaymentDetailsPage";
 
 type Role = "student" | "instructor" | "admin";
 
@@ -79,6 +80,10 @@ const App = () => {
               <Route path="/learn/:courseId" element={<CourseViewPage />} />
               <Route path="/checkout/:courseId" element={<CheckoutPage />} />
               <Route path="/payment-history" element={<PaymentHistoryPage />} />
+              <Route
+                path="/payment-history/:paymentId"
+                element={<PaymentDetailsPage />}
+              />
             </Route>
 
             <Route
