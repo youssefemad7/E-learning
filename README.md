@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Backend feature modules are implemented and their main API flows have been manually tested through Postman. Frontend integration includes authentication, course discovery, student learning and progress tracking, instructor course/curriculum management, checkout initiation, payment history, and admin user/category/course-review screens. The frontend production build and lint checks have passed. Remaining work focuses on auditing actual API-to-UI integration, completing the Admin Overview, addressing only confirmed gaps, and performing full browser/regression verification. Paymob's successful external checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
+> **Project status:** Backend feature modules are implemented and their main API flows have been manually tested through Postman. Frontend integration includes authentication, course discovery, student learning and progress tracking, instructor course/curriculum management, checkout initiation, payment history, and admin user/category/course-review screens. The frontend production build and lint checks have passed. Phase 1 frontend integration is complete. The next development step is Phase 2: implement the Admin Overview backend first, verify it through Postman, then integrate its frontend page. Remaining later phases cover course discovery improvements, payment-provider verification, browser/regression testing, and final documentation. Paymob's successful external checkout and callback flow has not yet been verified end to end. Paymob's successful external checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
 
 ## Contents
 
@@ -64,7 +64,7 @@ The following backend feature modules have been implemented:
 - Checkout starts a backend payment and redirects to the returned Paymob hosted checkout URL. The frontend does not collect or store card details.
 - Payment History is implemented using the existing payment APIs.
 - Role-protected routes and responsive role-specific navigation are in place. The static editorial Blog and BlogDetail UI are presentation-only pages; they do not call a Blog API or persist content. Legacy Search/CoursesPage, calendar, meeting, and membership prototypes remain archived under `frontend/src/not-used`; their old routes redirect to the course catalog. The Home page's feature copy describes implemented course, curriculum, and progress workflows rather than unsupported live-class, quiz, attendance, or analytics features.
-- The consolidated Admin Overview/Dashboard is not implemented yet.
+- The consolidated Admin Overview/Dashboard is not implemented yet; it is the next planned feature in Phase 2.
 
 ## Product Rules and Technical Decisions
 
@@ -222,55 +222,67 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The backend's main feature modules are implemented and have been manually exercised through Postman. The frontend integration is in place for the main student, instructor, and admin workflows. The frontend build and lint checks have passed. The remaining work is to verify that every required backend API operation is represented by the appropriate frontend service/hook and is actually used by the relevant UI, complete the Admin Overview, and test the complete application.
+The backend's main feature modules are implemented and have been manually exercised through Postman. Phase 1 — frontend integration audit, confirmed integration gaps, and Instructor Workspace final polish — is complete. The frontend build and lint checks have passed. The next step is Phase 2: build and verify the Admin Overview backend, then connect the Admin Overview frontend. Later phases cover course discovery, payment verification, browser journeys, regression, and release readiness.
 
 > **Working rules**
 > - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
 > - The Blog remains static presentation UI for this project phase. Do not add Blog API or backend integration unless the project scope is explicitly changed.
 > - Continue using manual Postman regression checks for backend APIs. Automated unit and E2E tests are deferred for now and can be reconsidered during final review.
 > - Implement and verify one roadmap item at a time. Update the status here before moving to the next item.
+> - The user will implement the Phase 2 code locally and review each step collaboratively; do not make Phase 2 implementation commits or code changes directly on GitHub unless explicitly requested.
 > - Do not add optional features or infrastructure that are not needed to complete the agreed MVP.
 > - A backend helper/internal service method does not automatically require a frontend API service or hook. Only client-accessible API operations and genuine user workflows need frontend integration.
 
-### Phase 1 — Frontend integration audit and confirmed gaps
+### Phase 1 — Frontend integration (Completed)
 
-1. **Frontend services, React Query hooks, and UI audit** — Next
-   - Review one backend module at a time and compare its public controller routes with the frontend API service, React Query hook, and active UI usage.
-   - Cover Authentication, Categories, Courses, Lessons, Enrollments, Payments, Learning Progress, and Users.
-   - Distinguish public HTTP endpoints from backend-internal helpers. Do not create frontend methods for internal operations that the browser should not call.
-   - For each operation, record whether it is fully integrated, intentionally has no standalone UI, or is genuinely missing.
-   - Check query keys, invalidation/refetch behavior, mutation feedback, and loading/error/empty states.
-   - Keep the current My Learning progress implementation using `useQueries()`; do not replace it with the aggregate hook as part of this audit.
+<badge>Completed</badge>
 
-2. **Implement only confirmed integration gaps**
-   - Turn audit findings into a short, prioritized list before changing code.
-   - Connect existing backend operations only when they support a meaningful user action in the agreed MVP.
-   - Review enrollment cancellation and payment-detail access, and add UI only if the existing product flow genuinely needs it.
-   - Verify instructor section/lesson rename and reorder actions are reachable and work correctly from the curriculum UI.
-   - Avoid adding duplicate controls or standalone pages merely to make every hook appear in the UI.
+1. **Frontend services, React Query hooks, and UI audit — Completed**
+   - Reviewed the main frontend integration across Authentication, Categories, Courses, Lessons, Enrollments, Payments, Learning Progress, and Users.
+   - Connected the relevant public backend APIs to frontend services, React Query hooks, and the active user interfaces.
+   - Reviewed query usage, mutation cache updates, and the main loading/error/empty states.
+   - Kept backend-internal helpers separate from browser-facing API operations.
+   - Kept My Learning progress on the working per-course `useQueries()` implementation.
 
-3. **Instructor workspace final polish**
-   - Confirm course editing exposes the fields intended for instructors.
-   - Verify lesson creation/editing/deletion, section renaming, and section/lesson ordering.
-   - Confirm review status and rejection feedback are understandable to instructors wherever the backend provides that information.
-   - Verify instructor edits to a published course or curriculum return it to the review workflow as intended.
-   - Confirm React Query cache updates after instructor mutations.
+2. **Implement only confirmed integration gaps — Completed**
+   - Completed the confirmed UI/API gaps without expanding the MVP scope or adding duplicate screens.
+   - Added the required enrollment cancellation behavior for free courses only; paid-course cancellation remains unavailable because refunds are not part of the current product scope.
+   - Integrated payment history and payment details.
+   - Connected the required lesson/section curriculum actions and their React Query cache updates.
+
+3. **Instructor Workspace final polish — Completed**
+   - Integrated instructor course creation, editing, deletion, submission for review, and unpublishing.
+   - Integrated lesson creation, editing, deletion, section renaming, and section/lesson ordering.
+   - Connected instructor mutations to the relevant course and curriculum query updates.
+   - Preserved the existing backend ownership and course-review workflow.
+
+**Phase 1 exit status:** The three planned tasks are complete. No Phase 1 re-audit is planned. Any newly discovered regression should be handled in the relevant later verification phase rather than reopening completed integration work without evidence.
+
+
 
 ### Phase 2 — Admin Overview (Backend first, then Frontend)
 
+**Goal:** Give administrators one reliable overview of the platform using real database data, without changing the existing Users, Categories, or Course Reviews workflows.
+
 4. **Admin Overview backend**
-   - Add a focused admin dashboard module/service/controller only if a dedicated module is the cleanest fit with the existing architecture.
-   - Add an admin-only overview endpoint, for example `GET /admin/dashboard/overview`.
-   - Return real database-derived metrics that are already supported by the data model: users grouped by role, courses grouped by status, category count, active enrollment count, and successful payment totals in EGP.
-   - Add recent activity only if it can be implemented simply and accurately; do not inflate the dashboard with speculative metrics.
-   - Test authentication, admin authorization, response shape, empty database behavior, and aggregation accuracy through Postman before starting the frontend.
+   - Start with a read-only design review of the existing User, Course, Category, Enrollment, and Payment schemas, services, enums, and module wiring. Confirm the exact field names, status values, currency representation, and definition of an active enrollment before writing code.
+   - Decide whether a small dedicated `AdminDashboardModule` is the cleanest fit. Keep it focused; do not move or duplicate existing business logic unnecessarily.
+   - Design an admin-only endpoint, proposed as `GET /admin/dashboard/overview`, protected by the existing JWT and admin-role authorization conventions.
+   - Define a stable response contract before implementation. Include users grouped by role; courses grouped by status; total categories; active enrollments; and successful payment totals in EGP. Include useful totals alongside grouped counts where they make the UI simpler.
+   - Use MongoDB aggregation for grouped counts/sums where appropriate. Keep calculations in the backend and avoid fetching whole collections into memory.
+   - Decide and document the behavior for empty collections and missing groups (prefer explicit zero values so the frontend can render consistently).
+   - Treat successful payment totals carefully: confirm the stored amount unit and currency, and count only the intended successful payment records. Do not include pending, failed, or expired payments.
+   - Keep recent activity out of the first version unless the existing data provides a simple, accurate, and useful source without introducing a broad audit-log feature.
+   - Verify the endpoint with Postman before frontend work: no token returns 401; non-admin access is denied; admin access succeeds; response keys/types are stable; empty collections return sensible zero values; and aggregation results match known database records.
 
 5. **Admin Overview frontend**
-   - Add the matching API service and React Query hook.
-   - Build a consolidated Admin Overview page using the backend response; do not use hardcoded or illustrative numbers as live metrics.
-   - Add loading, error/retry, and empty states, and connect the page to the existing admin navigation.
-   - Preserve the existing Admin Users, Categories, and Course Reviews pages.
-   - Do not add user role editing, account suspension, or deletion in this phase; those require separate backend authorization and account-status decisions and are outside the focused dashboard scope.
+   - After the backend response and Postman checks are finalized, add a small API service for the overview endpoint and a React Query query hook with a clear query key.
+   - Add a consolidated Admin Overview page that consumes only the real API response. Do not reuse illustrative dashboard numbers or infer metrics in the browser.
+   - Present the agreed metrics clearly: user role counts, course status counts, category total, active enrollment total, and successful payment totals in EGP.
+   - Add loading, error with retry, and empty/zero-data handling. Keep the page usable when some metric groups have zero records.
+   - Add the page to the existing admin route and navigation without disturbing Admin Users, Categories, or Course Reviews.
+   - Verify the page with an admin account and confirm that query refresh/invalidation behavior is appropriate for a read-only overview.
+   - Keep this phase read-only. Do not add user role editing, account suspension, user deletion, charts requiring extra data, or unrelated admin management features.
 
 ### Phase 3 — Course discovery and payment verification
 
