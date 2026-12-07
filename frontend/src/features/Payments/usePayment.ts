@@ -8,6 +8,8 @@ export function usePayment(paymentId?: string) {
     queryKey: ["payments", "detail", paymentId],
     queryFn: () => findOneApi(paymentId!),
     enabled: Boolean(paymentId),
+    refetchInterval: (query) =>
+      query.state.data?.status === "pending" ? 5000 : false,
   });
 
   useEffect(() => {
