@@ -11,6 +11,7 @@ import { LessonsModule } from './lessons/lessons.module';
 import { EnrollmentsModule } from './enrollments/enrollments.module';
 import { PaymentsModule } from './payments/payments.module';
 import { ProgressModule } from './progress/progress.module';
+import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module';
 
 @Module({
   imports: [
@@ -41,6 +42,8 @@ import { ProgressModule } from './progress/progress.module';
     PaymentsModule,
 
     ProgressModule,
+
+    AdminDashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],
