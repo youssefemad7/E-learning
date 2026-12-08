@@ -34,7 +34,8 @@ export interface AdminDashboardOverview {
 
 // GET /admin-dashboard — protected by the backend Admin role guard.
 export async function getOverview(): Promise<AdminDashboardOverview> {
-  const response =
-    await apiAuth.get<AdminDashboardOverview>("/admin-dashboard");
+  const response = await apiAuth.get<AdminDashboardOverview>(
+    "/admin-dashboard/overview",
+  );
   return response.data;
 }
