@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Phase 1 (frontend integration) and Phase 2 (Admin Overview) are complete. The Admin Overview is implemented with live aggregated database metrics and has been manually verified. The admin user directory is still read-only, and full user management (backend and frontend) remains planned. Admin course review (approve/reject) is implemented; broader admin course management (create/edit/delete) remains planned. Course discovery currently has a 50-course API request limit, so backend pagination metadata and server-side search/filtering are the next discovery improvements. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
+> **Project status:** Phase 1 (frontend integration) and Phase 2 (Admin Overview) are complete. The Admin Overview is implemented with live aggregated database metrics and has been manually verified. The admin user directory is still read-only, and full user management (backend and frontend) remains planned. Admin course review (approve/reject) is implemented; broader admin course management (create/edit/delete) remains planned. Course discovery already uses backend page/limit pagination, server-side category/level filters, and dynamic next-page detection in the frontend. The remaining discovery gap is server-side text search; the API also does not currently return total-count/total-pages metadata. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
 
 ## Contents
 
@@ -55,7 +55,7 @@ The following backend feature modules have been implemented:
 - Authentication uses React Query, an in-memory access token, an HTTP-only refresh-token cookie, automatic refresh handling, and logout.
 - React Query is configured at the application root.
 - Feature API services and React Query hooks are implemented for Authentication, Categories, Courses, Lessons, Enrollments, Payments, Learning Progress, and Users.
-- Home course cards and Course discovery use live course/category APIs. Search, category, level, and client-side page state are reflected in URL query parameters. The listing currently loads up to 50 courses per API request; pagination/search are limited to that returned set until backend search/count metadata is added.
+- Home course cards and Course discovery use live course/category APIs. Course discovery already has backend pagination (`pageNumber`/`coursePerPage`), server-side category hierarchy and level filters, URL-synchronized query parameters, and dynamic next-page detection by checking whether the following API page contains results. The current API response is an array without total-count/total-pages metadata. Text search is currently applied only to the courses loaded on the current page, so server-side search remains to be implemented. The backend currently allows at most 50 courses per request.
 - Course details and curriculum use live API data. Students can enroll in free courses or continue to checkout for paid courses.
 - The student learning page loads lesson data and course progress, supports lesson navigation, and toggles lessons between complete and incomplete with persisted updates.
 - My Learning lists active enrollments and fetches progress for each enrolled course through React Query `useQueries()` (one course-progress query per course). It includes progress bars, lesson completion counts, loading/error/empty states, and Continue Learning links.
@@ -304,14 +304,15 @@ The backend's main feature modules and Phase 1 frontend integration are complete
    - Add the required frontend services and React Query hooks, with correct cache invalidation and confirmation/error states.
    - Verify admin permissions, instructor ownership boundaries, status transitions, and deletion behavior manually.
 
-8. **Course discovery pagination and search**
-   - Replace the current limitation of loading up to 50 courses per API request with reliable backend pagination.
-   - Add total-count and total-pages metadata (or an equally clear pagination contract) so the frontend can render accurate page controls.
-   - Move search and supported filters to the backend where appropriate; support combined search, category hierarchy, and level filters.
-   - Keep search, filters, and pagination state reflected in URL query parameters.
-   - Ensure changing a filter resets pagination appropriately and that React Query keys/cache behavior include the relevant URL state.
-   - Preserve the existing course-card UI and avoid adding advanced discovery features outside the MVP.
-   - Verify empty results, boundary pages, combined filters, invalid page values, and category descendants through Postman and the browser.
+8. **Course discovery search and pagination refinement**
+   - Preserve the existing backend `pageNumber`/`coursePerPage` pagination; do not rebuild pagination that is already implemented.
+   - Preserve the frontend's dynamic next-page detection and existing URL-synchronized page/category/level/search state.
+   - Move text search from the current-page frontend filter into the backend so it searches across the full matching course set, not only the courses already loaded for one page.
+   - Consider adding `totalCount` and `totalPages` to the API response only if needed for the desired page-number UI; the current dynamic next-page check works without fetching the entire course collection.
+   - Keep combined search, category hierarchy, and level filters consistent and ensure pagination resets when search or filters change.
+   - Update React Query keys and cache behavior to include all relevant query parameters.
+   - Preserve the existing course-card UI and avoid advanced discovery features outside the MVP.
+   - Verify search across multiple pages, combined filters, empty results, boundary pages, invalid page values, and category descendants through Postman and the browser.
 
 9. **Payment flow verification**
    - Verify the backend payment lifecycle as far as the available Paymob test environment allows: create payment, receive checkout URL, process callback, validate HMAC and amount/currency, mark payment successful, and grant enrollment.
