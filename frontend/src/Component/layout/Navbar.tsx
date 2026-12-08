@@ -92,6 +92,12 @@ export default function Component() {
             <Link to="/admin/reviews" className={linkClass("/admin/reviews")}>
               Course Reviews
             </Link>
+            <Link
+              to="/admin/dashboard"
+              className={linkClass("/admin/dashboard")}
+            >
+              Overview
+            </Link>
           </>
         )}
       </div>
@@ -284,6 +290,13 @@ export default function Component() {
                 className={linkClass("/admin/reviews")}
               >
                 Course Reviews
+              </Link>
+              <Link
+                to="/admin/dashboard"
+                onClick={() => setOpen(false)}
+                className={linkClass("/admin/dashboard")}
+              >
+                Overview
               </Link>
             </>
           )}

@@ -25,6 +25,7 @@ import Login from "./Pages/Login";
 import Register from "./Pages/Register";
 import PaymentHistoryPage from "./Pages/PaymentHistoryPage";
 import PaymentDetailsPage from "./Pages/PaymentDetailsPage";
+import AdminDashboardPage from "./Pages/AdminDashboardPage";
 
 type Role = "student" | "instructor" | "admin";
 
@@ -93,6 +94,7 @@ const App = () => {
             </Route>
 
             <Route element={<RoleRoute user={user} allowedRoles={["admin"]} />}>
+              <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route
                 path="/admin/categories"
