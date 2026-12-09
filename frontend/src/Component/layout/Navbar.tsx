@@ -90,7 +90,7 @@ export default function Component() {
               Categories
             </Link>
             <Link to="/admin/reviews" className={linkClass("/admin/reviews")}>
-              Course Reviews
+              Course Management
             </Link>
             <Link
               to="/admin/dashboard"
@@ -289,7 +289,7 @@ export default function Component() {
                 onClick={() => setOpen(false)}
                 className={linkClass("/admin/reviews")}
               >
-                Course Reviews
+                Course Management
               </Link>
               <Link
                 to="/admin/dashboard"

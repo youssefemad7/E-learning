@@ -119,8 +119,8 @@ export default function AdminDashboardPage() {
       icon: FolderKanban,
     },
     {
-      title: "Course reviews",
-      description: "Review courses submitted by instructors",
+      title: "Manage Courses",
+      description: "Manage, review, and moderate all courses",
       path: "/admin/reviews",
       icon: ShieldCheck,
     },
