@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Phase 1 (frontend integration) and Phase 2 (Admin Overview) are complete. The Admin Overview is implemented with live aggregated database metrics and has been manually verified. The admin user directory is still read-only, and full user management (backend and frontend) remains planned. Admin course review (approve/reject) is implemented; broader admin course management (create/edit/delete) remains planned. Course discovery already uses backend page/limit pagination, server-side category/level filters, and dynamic next-page detection in the frontend. The remaining discovery gap is server-side text search; the API also does not currently return total-count/total-pages metadata. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
+> **Project status:** Phase 1 (frontend integration), Phase 2 (Admin Overview), and Phase 3 item 6 (Admin Users Management) are complete. Admin users can be searched/filtered, created as students or instructors, edited, and activated/deactivated. Hard deletion, user-detail endpoint, and pagination are intentionally out of scope for this MVP; Admin accounts are protected from modification. Admin course review (approve/reject) and backend-level cross-instructor course listing/update/delete permissions already exist; the remaining Admin Course Management work is to review safety/ownership semantics and complete the management UI. Course discovery already uses backend pagination and server-side category/level filters; server-side text search remains. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
 
 ## Contents
 
@@ -38,7 +38,7 @@ The following backend feature modules have been implemented:
 | Module | Implementation |
 | --- | --- |
 | Authentication | Student/instructor registration, login, JWT access tokens, refresh-token rotation, logout, and refresh-token storage as a bcrypt hash |
-| Users | User persistence and admin-only user listing; admin create/update/role/status/delete operations are not implemented yet |
+| Users | User persistence; admin-only listing with search/role filters, student/instructor creation, profile/role updates, and account activation/deactivation. Admin accounts cannot be modified; hard deletion is not supported |
 | Categories | Category CRUD, unique slugs, parent/child hierarchy, tree retrieval, and deletion checks for related courses/subcategories |
 | Courses | Course CRUD, unique slugs, pagination/filtering, instructor ownership, and submission/review/approve/reject/publish/unpublish workflow |
 | Lessons | Lesson CRUD, section grouping/renaming, lesson and section ordering, ownership checks, and access control |
@@ -60,7 +60,7 @@ The following backend feature modules have been implemented:
 - The student learning page loads lesson data and course progress, supports lesson navigation, and toggles lessons between complete and incomplete with persisted updates.
 - My Learning lists active enrollments and fetches progress for each enrolled course through React Query `useQueries()` (one course-progress query per course). It includes progress bars, lesson completion counts, loading/error/empty states, and Continue Learning links.
 - The instructor workspace supports course creation/editing/deletion, submit-for-review/unpublish actions, lesson creation/editing/deletion, section renaming, and section/lesson reordering.
-- Admin screens include a read-only user directory, category CRUD, a course review queue with approve/publish and reject-with-reason actions, and the Admin Overview. Full user management (create/edit/role or status changes/delete) is not implemented in either backend or frontend yet. Broader admin course management (create/edit/delete) is also not implemented yet; review actions remain separate from general course management.
+- Admin screens include full user management (search/filter, create student/instructor, edit profile/role, activate/deactivate), category CRUD, a course review queue with approve/publish and reject-with-reason actions, and the Admin Overview. Broader Admin Course Management UI (managing courses outside the review queue) remains to be completed; relevant backend list/update/delete operations already exist and need a focused safety/ownership review.
 - Checkout starts a backend payment and redirects to the returned Paymob hosted checkout URL. The frontend does not collect or store card details.
 - Payment History is implemented using the existing payment APIs.
 - Role-protected routes and responsive role-specific navigation are in place. The static editorial Blog and BlogDetail UI are presentation-only pages; they do not call a Blog API or persist content. Legacy Search/CoursesPage, calendar, meeting, and membership prototypes remain archived under `frontend/src/not-used`; their old routes redirect to the course catalog. The Home page's feature copy describes implemented course, curriculum, and progress workflows rather than unsupported live-class, quiz, attendance, or analytics features.
@@ -184,7 +184,7 @@ Use strong, private secrets in local and production environments. Do not commit 
 | Route group | Purpose |
 | --- | --- |
 | /auth | Register, login, refresh session, and logout |
-| /user | Admin-only user listing; full admin user-management endpoints are still pending |
+| /user | Admin-only user listing with search/role filters, student/instructor creation, profile/role updates, and activation/deactivation |
 | /categories | Retrieve categories/tree; admin category management |
 | /courses | Course listing/details, instructor course management, and admin review workflow |
 | /lessons | Lesson retrieval, creation, editing, deletion, section management, and ordering |
@@ -222,7 +222,7 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The backend's main feature modules and Phase 1 frontend integration are complete. Phase 2 — Admin Overview backend and frontend — is also complete and manually verified. Phase 3 will complete the remaining admin management workflows (users and broader course management), then improve course discovery with backend pagination and search/filtering, followed by payment verification. Final browser journeys, regression, and release-readiness checks remain in Phase 4.
+The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 item 6 Admin Users Management are complete. The next work is item 7: finish Admin Course Management after reviewing the existing backend capabilities and deletion/ownership rules. Then complete server-side course text search and payment-flow verification. Final browser journeys, regression, and release-readiness checks remain in Phase 4.
 
 > **Working rules**
 > - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
@@ -281,28 +281,29 @@ The backend's main feature modules and Phase 1 frontend integration are complete
    - Added the route and admin navigation link.
    - Verified the page, live data, charts, links, build, and lint manually.
 
-**Phase 2 exit status:** Admin Overview is closed. This does not mean all admin management features are complete. User CRUD and broader admin course management are explicitly carried into Phase 3.
+**Phase 2 exit status:** Admin Overview is closed. User management is completed separately under Phase 3 item 6; broader Admin Course Management remains under Phase 3 item 7.
 
 ### Phase 3 — Admin Management and Course Discovery
 
-**Goal:** Complete the important admin management workflows that are currently missing, then make course discovery scale beyond the current limited API result set.
+**Goal:** Complete the remaining Admin Course Management workflow, then finish server-side course discovery search and payment-flow verification.
 
-6. **Admin Users Management — Backend and Frontend**
-   - Review the existing User schema, DTOs, service, controller, guards, and relationships before changing the API.
-   - Implement the required admin-only user operations in the backend: list users with useful pagination/filtering, retrieve a user, create a user with safe role assignment, update allowed profile fields/role, and activate/deactivate or otherwise manage account status.
-   - Decide the deletion policy before implementing it. Check references from courses, enrollments, payments, and progress; do not blindly hard-delete a user and leave orphaned records. Prefer a safe deactivation/soft-delete approach if that fits the existing data model.
-   - Add or update frontend API services and React Query hooks for every implemented admin operation.
-   - Upgrade `/admin/users` from a read-only directory to a usable management interface with search/filtering, details, create/edit actions, status controls, and a carefully confirmed delete/deactivate action where supported.
-   - Enforce admin authorization and validation in the backend; hiding controls in the UI is not a security boundary.
-   - Verify success, validation, duplicate email, invalid ID, unauthorized access, and relationship/deletion behavior through Postman and the browser.
+6. **Admin Users Management — Backend and Frontend — Completed**
+   - Added admin-only `GET /user` with optional name/email search and role filtering (student, instructor, admin).
+   - Added admin-only `POST /user` to create student/instructor accounts; public/admin creation of another Admin account is not allowed.
+   - Added admin-only `PATCH /user/:userId` for name, email, role, and `isActive` updates. Admin accounts are protected from modification.
+   - Added frontend API services, React Query hooks, and the `/admin/users` management page with search/filtering, create/edit actions, and activate/deactivate controls.
+   - Deactivating an account clears its refresh-token hash; login, refresh, and JWT authentication reject inactive accounts.
+   - **Intentional MVP scope:** no hard-delete endpoint, user-details endpoint, or user pagination. Deactivation preserves historical relationships and records. These are not pending tasks unless the product scope changes.
+   - Backend API checks were performed through Postman. The frontend page and edit flow have been integrated; continue covering it in the final browser verification phase.
 
-7. **Admin Course Management — Backend and Frontend**
-   - Review current course permissions and existing instructor CRUD/review endpoints before extending admin access.
-   - Extend the admin course-management workflow so an administrator can view/manage courses across instructors, create a course if appropriate to the existing model, edit course details, and delete a course when permitted.
-   - Review deletion side effects and related lessons, enrollments, payments, and progress before exposing destructive actions. Do not add a delete button until the backend behavior is safe and clearly defined.
-   - Complete the admin course-management UI around the existing admin course review workflow. Preserve approve/publish and reject-with-reason actions; distinguish review decisions from general course editing/deletion. This may be implemented as clearly separated sections/tabs or a dedicated management route after inspecting the existing page and navigation.
-   - Add the required frontend services and React Query hooks, with correct cache invalidation and confirmation/error states.
-   - Verify admin permissions, instructor ownership boundaries, status transitions, and deletion behavior manually.
+7. **Admin Course Management — Backend capabilities present; frontend management remains**
+   - Existing backend capabilities: Admin can list all courses through `GET /courses`, update courses through `PATCH /courses/:id`, delete through `DELETE /courses/:id`, and approve/reject submitted courses. Instructor ownership checks remain enforced for non-admin users.
+   - Inspect the existing Admin course-review page and frontend course services/hooks before adding anything; do not duplicate the existing review queue or existing API operations.
+   - Audit the Admin `POST /courses` behavior before exposing course creation in the UI: the current controller allows Admin, while the service assigns the authenticated user as the course instructor. Decide whether Admin-created courses should be supported and how an actual instructor should be assigned; otherwise keep Admin creation out of scope.
+   - Review deletion side effects and references from lessons, enrollments, payments, and progress. The current course deletion service checks for enrollments, but the broader relationship policy must be reviewed before exposing a destructive Admin action. Do not add a delete button until backend behavior is safe and clearly defined.
+   - Complete the Admin course-management UI around the existing review workflow. Preserve approve/publish and reject-with-reason actions; distinguish review decisions from general course editing/deletion.
+   - Add only genuinely missing frontend services/hooks, with correct cache invalidation, confirmation, loading, and error states.
+   - Verify Admin permissions, instructor ownership boundaries, status transitions, and deletion behavior manually.
 
 8. **Course discovery search and pagination refinement**
    - Preserve the existing backend `pageNumber`/`coursePerPage` pagination; do not rebuild pagination that is already implemented.
