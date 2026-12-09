@@ -57,11 +57,8 @@ export class AuthService {
 
     const user = await this.usersService.findByIdWithRefreshToken(payload.sub);
     // 3. Check if the user and stored hash exist
-    if (!user || !user.refreshToken) {
+    if (!user || !user.refreshToken || user.isActive === false) {
       throw new UnauthorizedException('Invalid or expired refresh token');
-    }
-    if (user.isActive === false) {
-      throw new UnauthorizedException('Invalid email or password');
     }
     // 4. Compare the provided token with the stored hash
     const isRefreshTokenValid = await bcrypt.compare(
