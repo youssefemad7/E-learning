@@ -20,6 +20,10 @@ export class User {
 
   @Prop({ enum: UserRole, default: 'student' })
   role!: UserRole;
+
+  @Prop({ type: Boolean, default: true })
+  isActive!: boolean;
+
   @Prop({ type: String, default: null })
   refreshToken!: string | null; // ✅ هنحتاجه في الـ Auth
   _id: any;

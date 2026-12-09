@@ -60,6 +60,9 @@ export class AuthService {
     if (!user || !user.refreshToken) {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
+    if (user.isActive === false) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
     // 4. Compare the provided token with the stored hash
     const isRefreshTokenValid = await bcrypt.compare(
       refreshToken,
@@ -135,6 +138,12 @@ export class AuthService {
     if (!isMatch) {
       throw new UnauthorizedException('Invalid email or password');
     }
+    // Check if the user account is active
+    // If not active, throw UnauthorizedException
+    if (user.isActive === false) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
     // 3. generate token
     const token = this.jwtService.sign({
       sub: user._id,
