@@ -64,7 +64,7 @@ The following backend feature modules have been implemented:
 - Checkout starts a backend payment and redirects to the returned Paymob hosted checkout URL. The frontend does not collect or store card details.
 - Payment History is implemented using the existing payment APIs.
 - Role-protected routes and responsive role-specific navigation are in place. The static editorial Blog and BlogDetail UI are presentation-only pages; they do not call a Blog API or persist content. Legacy Search/CoursesPage, calendar, meeting, and membership prototypes remain archived under `frontend/src/not-used`; their old routes redirect to the course catalog. The Home page's feature copy describes implemented course, curriculum, and progress workflows rather than unsupported live-class, quiz, attendance, or analytics features.
-- The Admin Overview/Dashboard is implemented and verified. It is a read-only monitoring page; full admin user and course management remain future work.
+- The Admin Overview/Dashboard is implemented and verified as a read-only monitoring page. Admin Users Management (Phase 3 item 6) is also complete within the agreed MVP scope; broader Admin Course Management remains in progress under item 7.
 
 ## Product Rules and Technical Decisions
 
