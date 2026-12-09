@@ -37,7 +37,7 @@ export async function create(createUserDto: CreateUserDto): Promise<AdminUser> {
 // GET /user — Get all users with optional search and role filters.
 export async function findAllUsers(
   search?: string,
-  role?: ManagedUserRole,
+  role?: UserRole,
 ): Promise<AdminUser[]> {
   const response = await apiAuth.get<AdminUser[]>("/user", {
     params: { search, role },

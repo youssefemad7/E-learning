@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import { findAllUsers, type ManagedUserRole } from "../../services/ApiUsers";
+import { findAllUsers, type UserRole } from "../../services/ApiUsers";
 
-export function useUsers(search?: string, role?: ManagedUserRole) {
+export function useUsers(search?: string, role?: UserRole) {
   const normalizedSearch = search?.trim() || undefined;
 
   const query = useQuery({
