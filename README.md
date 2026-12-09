@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Phase 1 (frontend integration), Phase 2 (Admin Overview), and Phase 3 item 6 (Admin Users Management) are complete. Admin users can be searched/filtered, created as students or instructors, edited, and activated/deactivated. Hard deletion, user-detail endpoint, and pagination are intentionally out of scope for this MVP; Admin accounts are protected from modification. Admin course review (approve/reject) and backend-level cross-instructor course listing/update/delete permissions already exist; the remaining Admin Course Management work is to review safety/ownership semantics and complete the management UI. Course discovery already uses backend pagination and server-side category/level filters; server-side text search remains. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
+> **Project status:** Phase 1 (frontend integration), Phase 2 (Admin Overview), and Phase 3 item 6 (Admin Users Management) are complete. Admin users can be searched, created as students or instructors, edited, and activated/deactivated. One small frontend correction remains before closing item 6: pass the selected `admin` role through to `useUsers` instead of converting it to `undefined`. Hard deletion, user-detail endpoint, and pagination are intentionally out of scope for this MVP; Admin accounts are protected from modification. Admin course review (approve/reject) and backend-level cross-instructor course listing/update/delete permissions already exist; the remaining Admin Course Management work is to review safety/ownership semantics and complete the management UI. Course discovery already uses backend pagination and server-side category/level filters; server-side text search remains. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
 
 ## Contents
 
@@ -287,14 +287,14 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
 
 **Goal:** Complete the remaining Admin Course Management workflow, then finish server-side course discovery search and payment-flow verification.
 
-6. **Admin Users Management — Backend and Frontend — Completed**
+6. **Admin Users Management — Backend and Frontend — Nearly complete (one UI filter fix pending)**
    - Added admin-only `GET /user` with optional name/email search and role filtering (student, instructor, admin).
    - Added admin-only `POST /user` to create student/instructor accounts; public/admin creation of another Admin account is not allowed.
    - Added admin-only `PATCH /user/:userId` for name, email, role, and `isActive` updates. Admin accounts are protected from modification.
-   - Added frontend API services, React Query hooks, and the `/admin/users` management page with search/filtering, create/edit actions, and activate/deactivate controls.
+   - Added frontend API services, React Query hooks, and the `/admin/users` management page with search, role filtering, create/edit actions, and activate/deactivate controls. The current page has a one-line bug: it passes `undefined` when `roleFilter === "admin"`, so the Admin filter currently shows all roles. Change the `useUsers` call to `useUsers(search, roleFilter || undefined)`.
    - Deactivating an account clears its refresh-token hash; login, refresh, and JWT authentication reject inactive accounts.
    - **Intentional MVP scope:** no hard-delete endpoint, user-details endpoint, or user pagination. Deactivation preserves historical relationships and records. These are not pending tasks unless the product scope changes.
-   - Backend API checks were performed through Postman. The frontend page and edit flow have been integrated; continue covering it in the final browser verification phase.
+   - Backend API checks were performed through Postman. The frontend page and edit flow have been integrated; verify the Admin role filter after the one-line correction, then close this item. Continue broader browser coverage in the final verification phase.
 
 7. **Admin Course Management — Backend capabilities present; frontend management remains**
    - Existing backend capabilities: Admin can list all courses through `GET /courses`, update courses through `PATCH /courses/:id`, delete through `DELETE /courses/:id`, and approve/reject submitted courses. Instructor ownership checks remain enforced for non-admin users.
