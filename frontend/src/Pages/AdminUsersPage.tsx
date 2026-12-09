@@ -502,12 +502,6 @@ export default function AdminUsersPage() {
             </div>
           )}
         </section>
-
-        <p className="mt-4 text-xs text-muted-foreground">
-          Admin accounts are protected and cannot be edited or deactivated
-          through this page. Deactivating a user prevents them from accessing
-          protected endpoints and signing in.
-        </p>
       </main>
 
       <Footer />
