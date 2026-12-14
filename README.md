@@ -286,7 +286,7 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
 
 ### Phase 3 — Admin Management and Course Discovery
 
-**Goal:** Complete the remaining Admin Course Management workflow, then finish server-side course discovery search and payment-flow verification.
+**Goal:** Complete Admin Management, verify server-side course discovery search and pagination, then verify the payment flow.
 
 6. **Admin Users Management — Backend and Frontend — Completed**
    - Added admin-only `GET /user` with optional name/email search and role filtering (student, instructor, admin).
