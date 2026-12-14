@@ -2,11 +2,13 @@ import {
   Injectable,
   BadGatewayException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { isAxiosError } from 'axios';
 
 export interface CreateIntentionInput {
   paymentId: string;
@@ -19,12 +21,6 @@ export interface CreateIntentionInput {
     email: string;
     phoneNumber: string;
   };
-}
-
-export interface PaymobIntentionResponse {
-  id: string;
-  intention_order_id: number;
-  client_secret: string;
 }
 
 export interface PaymobTransaction {
@@ -54,133 +50,197 @@ export interface PaymobTransaction {
   success: boolean;
 }
 
+interface PaymobAuthResponse {
+  token: string;
+}
+
+interface PaymobOrderResponse {
+  id: number;
+}
+
+interface PaymobPaymentKeyResponse {
+  token: string;
+}
+
 @Injectable()
 export class PaymobService {
-  private readonly baseUrl = 'https://accept.paymob.com/v1';
+  private readonly baseUrl = 'https://accept.paymob.com/api';
+  private readonly logger = new Logger(PaymobService.name);
 
-  private readonly secretKey: string;
-  private readonly publicKey: string;
+  private readonly apiKey: string;
   private readonly integrationId: number;
-  private readonly notificationUrl?: string;
+  private readonly iframeId: number;
   private readonly hmacSecret: string;
+
+  private cachedAuthToken?: string;
+  private authTokenExpiresAt = 0;
 
   constructor(
     private readonly httpService: HttpService,
     private readonly configService: ConfigService,
   ) {
-    this.secretKey = this.configService.getOrThrow<string>('PAYMOB_SECRET_KEY');
-
-    this.publicKey = this.configService.getOrThrow<string>('PAYMOB_PUBLIC_KEY');
-
-    this.notificationUrl = this.configService.get<string>(
-      'PAYMOB_NOTIFICATION_URL',
-    );
-
-    this.hmacSecret =
-      this.configService.getOrThrow<string>('PAYMOB_HMAC_SECRET');
-
+    this.apiKey = this.configService.getOrThrow<string>('PAYMOB_API_KEY');
     this.integrationId = Number(
       this.configService.getOrThrow<string>('PAYMOB_INTEGRATION_ID'),
     );
+    this.iframeId = Number(
+      this.configService.getOrThrow<string>('PAYMOB_IFRAME_ID'),
+    );
+    this.hmacSecret =
+      this.configService.getOrThrow<string>('PAYMOB_HMAC_SECRET');
 
     if (!Number.isInteger(this.integrationId) || this.integrationId <= 0) {
       throw new Error('Invalid PAYMOB_INTEGRATION_ID');
     }
+
+    if (!Number.isInteger(this.iframeId) || this.iframeId <= 0) {
+      throw new Error('Invalid PAYMOB_IFRAME_ID');
+    }
   }
 
-  // Create a Paymob Intention and return checkout information.
+  // Paymob's legacy API auth token is valid for about one hour.
+  // Refresh it slightly early to avoid using a token near expiration.
+  private async getAuthToken(): Promise<string> {
+    if (this.cachedAuthToken && Date.now() < this.authTokenExpiresAt) {
+      return this.cachedAuthToken;
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.httpService.post<PaymobAuthResponse>(
+          `${this.baseUrl}/auth/tokens`,
+          { api_key: this.apiKey },
+          {
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      if (!response.data?.token) {
+        throw new Error('Paymob auth response did not contain a token');
+      }
+
+      this.cachedAuthToken = response.data.token;
+      this.authTokenExpiresAt = Date.now() + 55 * 60 * 1000;
+
+      return this.cachedAuthToken;
+    } catch (error) {
+      this.logPaymobError('Paymob authentication request failed', error);
+      throw new BadGatewayException('Failed to authenticate with Paymob');
+    }
+  }
+
+  // Create a legacy Paymob Order + Payment Key and return the hosted iframe URL.
   async createIntention(input: CreateIntentionInput) {
     if (!Number.isInteger(input.amount) || input.amount <= 0) {
       throw new BadRequestException('Invalid payment amount');
     }
 
     const amountInPiastres = input.amount * 100;
-
-    const requestBody = {
-      amount: amountInPiastres,
-      currency: input.currency,
-      payment_methods: [this.integrationId],
-
-      items: [
-        {
-          name: input.courseTitle,
-          amount: amountInPiastres,
-          description: `Payment for course: ${input.courseTitle}`,
-          quantity: 1,
-        },
-      ],
-
-      billing_data: {
-        first_name: input.billingData.firstName,
-        last_name: input.billingData.lastName,
-        email: input.billingData.email,
-        phone_number: input.billingData.phoneNumber,
-
-        // Demo billing data: we don't collect addresses in our project.
-        apartment: 'NA',
-        floor: 'NA',
-        street: 'NA',
-        building: 'NA',
-        shipping_method: 'NA',
-        postal_code: 'NA',
-        city: 'Cairo',
-        state: 'Cairo',
-        country: 'EG',
-      },
-
-      special_reference: input.paymentId,
-
-      ...(this.notificationUrl
-        ? { notification_url: this.notificationUrl }
-        : {}),
-    };
+    const authToken = await this.getAuthToken();
 
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const response = await firstValueFrom(
-        this.httpService.post<PaymobIntentionResponse>(
-          `${this.baseUrl}/intention/`,
-          requestBody,
+      const orderResponse = await firstValueFrom(
+        this.httpService.post<PaymobOrderResponse>(
+          `${this.baseUrl}/ecommerce/orders`,
+          {
+            amount_cents: amountInPiastres,
+            currency: input.currency,
+            merchant_order_id: input.paymentId,
+            items: [
+              {
+                name: input.courseTitle,
+                amount_cents: amountInPiastres,
+                description: `Payment for course: ${input.courseTitle}`,
+                quantity: 1,
+              },
+            ],
+          },
           {
             headers: {
-              Authorization: `Token ${this.secretKey}`,
+              Authorization: `Bearer ${authToken}`,
               'Content-Type': 'application/json',
             },
           },
         ),
       );
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-      const { id, intention_order_id, client_secret } = response.data;
+      const orderId = orderResponse.data?.id;
+      if (!orderId) {
+        throw new Error('Paymob order response did not contain an order ID');
+      }
 
-      const checkoutUrl = new URL('/unifiedcheckout/', this.baseUrl);
+      const paymentKeyResponse = await firstValueFrom(
+        this.httpService.post<PaymobPaymentKeyResponse>(
+          `${this.baseUrl}/acceptance/payment_keys`,
+          {
+            amount_cents: amountInPiastres,
+            currency: input.currency,
+            order_id: orderId,
+            integration_id: this.integrationId,
+            billing_data: {
+              apartment: 'NA',
+              email: input.billingData.email,
+              floor: 'NA',
+              first_name: input.billingData.firstName,
+              street: 'NA',
+              building: 'NA',
+              phone_number: input.billingData.phoneNumber,
+              shipping_method: 'PKG',
+              postal_code: 'NA',
+              city: 'Cairo',
+              country: 'EG',
+              last_name: input.billingData.lastName,
+              state: 'Cairo',
+            },
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+              'Content-Type': 'application/json',
+            },
+          },
+        ),
+      );
 
-      checkoutUrl.searchParams.set('publicKey', this.publicKey);
-      checkoutUrl.searchParams.set('clientSecret', client_secret);
+      const paymentToken = paymentKeyResponse.data?.token;
+      if (!paymentToken) {
+        throw new Error('Paymob payment-key response did not contain a token');
+      }
+
+      const checkoutUrl = new URL(
+        `/api/acceptance/iframes/${this.iframeId}`,
+        'https://accept.paymob.com',
+      );
+      checkoutUrl.searchParams.set('payment_token', paymentToken);
 
       return {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        intentionId: id,
-        orderId: String(intention_order_id),
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        clientSecret: client_secret,
+        orderId: String(orderId),
         checkoutUrl: checkoutUrl.toString(),
       };
     } catch (error) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'isAxiosError' in error &&
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        error.isAxiosError === true
-      ) {
-        throw new BadGatewayException(
-          'Failed to create Paymob payment intention',
-        );
-      }
-
-      throw error;
+      this.logPaymobError('Paymob order/payment-key request failed', error);
+      throw new BadGatewayException('Failed to create Paymob checkout');
     }
+  }
+
+  private logPaymobError(message: string, error: unknown) {
+    if (isAxiosError(error)) {
+      this.logger.error(
+        message,
+        JSON.stringify({
+          status: error.response?.status,
+          response: error.response?.data,
+          message: error.message,
+        }),
+      );
+      return;
+    }
+
+    this.logger.error(
+      message,
+      error instanceof Error ? error.stack : String(error),
+    );
   }
 
   // Verify the HMAC signature of a Paymob transaction callback.
@@ -193,6 +253,7 @@ export class PaymobService {
     ) {
       return false;
     }
+
     if (transaction.integration_id !== this.integrationId) {
       return false;
     }
@@ -227,13 +288,11 @@ export class PaymobService {
       transaction.success,
     ];
 
-    // All required HMAC fields must be present.
     if (fields.some((field) => field === null || field === undefined)) {
       return false;
     }
 
     const concatenatedData = fields.map(String).join('');
-
     const calculatedHmac = createHmac('sha512', this.hmacSecret)
       .update(concatenatedData)
       .digest('hex');
