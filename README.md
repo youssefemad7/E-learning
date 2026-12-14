@@ -2,7 +2,7 @@
 
 A full-stack online learning platform built with React, NestJS, TypeScript, and MongoDB. Students can discover courses, enroll in free courses or use a demonstrative payment flow for paid courses, study lessons, and track learning progress. Instructors can create and manage courses and lessons, while administrators manage users, categories, and course reviews.
 
-> **Project status:** Phase 1 (frontend integration), Phase 2 (Admin Overview), and Phase 3 items 6 (Admin Users Management) and 7 (Admin Course Management UI) are complete. The Admin Users role-filter correction has been applied. Hard deletion, a user-detail endpoint, and user pagination are intentionally out of scope for this MVP; Admin accounts are protected from modification. Admin Course Management is implemented as one unified page for course listing, status filtering, review, approval/rejection, and unpublishing. This was a frontend-only change: existing backend behavior was intentionally left unchanged, and Admin create/edit/delete controls were not added to the page. The next planned task is Phase 3 item 8: move course text search to the backend while preserving existing pagination and filters, then connect the frontend search flow. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
+> **Project status:** Phase 1 (frontend integration), Phase 2 (Admin Overview), and Phase 3 items 6 (Admin Users Management) and 7 (Admin Course Management UI) are complete. The Admin Users role-filter correction has been applied. Hard deletion, a user-detail endpoint, and user pagination are intentionally out of scope for this MVP; Admin accounts are protected from modification. Admin Course Management is implemented as one unified page for course listing, status filtering, review, approval/rejection, and unpublishing. This was a frontend-only change: existing backend behavior was intentionally left unchanged, and Admin create/edit/delete controls were not added to the page. Phase 3 item 8 (Course Discovery Search and Pagination Refinement) is implemented in the backend and frontend; its item-specific Postman/browser verification and fresh build/lint checks still need confirmation before it can be closed. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. Paymob's successful hosted checkout and callback flow has not yet been verified end to end. The Home page uses live course/category data; decorative dashboard illustrations are illustrative rather than live records.
 
 ## Contents
 
@@ -55,7 +55,7 @@ The following backend feature modules have been implemented:
 - Authentication uses React Query, an in-memory access token, an HTTP-only refresh-token cookie, automatic refresh handling, and logout.
 - React Query is configured at the application root.
 - Feature API services and React Query hooks are implemented for Authentication, Categories, Courses, Lessons, Enrollments, Payments, Learning Progress, and Users.
-- Home course cards and Course discovery use live course/category APIs. Course discovery already has backend pagination (`pageNumber`/`coursePerPage`), server-side category hierarchy and level filters, URL-synchronized query parameters, and dynamic next-page detection by checking whether the following API page contains results. The current API response is an array without total-count/total-pages metadata. Text search is currently applied only to the courses loaded on the current page. Phase 3 item 8 will move this search to the backend while retaining the existing pagination and filters. The backend currently allows at most 50 courses per request.
+- Home course cards and Course discovery use live course/category APIs. Course discovery already has backend pagination (`pageNumber`/`coursePerPage`), server-side category hierarchy and level filters, URL-synchronized query parameters, and dynamic next-page detection by checking whether the following API page contains results. The current API response is an array without total-count/total-pages metadata. Course text search is handled by the backend across title, description, and level before pagination. The discovery page sends the debounced URL search value together with the existing category/level filters, and preserves URL state and dynamic next-page detection. The backend currently allows at most 50 courses per request.
 - Course details and curriculum use live API data. Students can enroll in free courses or continue to checkout for paid courses.
 - The student learning page loads lesson data and course progress, supports lesson navigation, and toggles lessons between complete and incomplete with persisted updates.
 - My Learning lists active enrollments and fetches progress for each enrolled course through React Query `useQueries()` (one course-progress query per course). It includes progress bars, lesson completion counts, loading/error/empty states, and Continue Learning links.
@@ -207,6 +207,7 @@ Protected operations enforce authentication, roles, and resource ownership. Exac
 
 ### Deferred / Not yet completed
 
+- Phase 3 item 8's focused browser scenarios and a fresh post-change build/lint confirmation have not yet been recorded; see the item 8 verification checklist in the roadmap.
 - Systematic browser testing of the integrated screens, responsive layouts, and route protection.
 - Full browser-based user journeys across student, instructor, and administrator roles.
 - A successful end-to-end Paymob checkout and real provider callback verification. The frontend redirects to the hosted checkout URL returned by the backend, but the external provider flow still needs a successful test. A backend-controlled mock payment adapter may be added if the provider remains unavailable.
@@ -222,7 +223,7 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 item 7 Admin Course Management UI are complete. The next work is item 8: implement server-side course text search while preserving existing pagination and filters. Then complete payment-flow verification. Final browser journeys, regression, and release-readiness checks remain in Phase 4.
+The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, Phase 3 items 6–7, and the implementation work for Phase 3 item 8 are complete. Item 8 remains open only for its focused Postman/browser verification and confirmation of fresh build/lint checks. After closing it, proceed to item 9: Payment Flow Verification. Broader browser journeys, regression, and release-readiness checks remain in Phase 4.
 
 > **Working rules**
 > - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
@@ -305,9 +306,9 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
    - **Scope decision:** this was a frontend-only implementation. Existing backend services, controllers, permissions, and behavior were intentionally left unchanged. Admin create/edit/delete controls were not added to this page; the page focuses on listing, reviewing, and moderating course publication status.
    - Verified the updated UI locally and pushed the changes to the `main` branch.
 
-**Phase 3 items 6–7 exit status:** Admin Users Management and the agreed Admin Course Management UI are complete. The next task is item 8, Course Discovery Search and Pagination Refinement.
+**Phase 3 items 6–7 exit status:** Admin Users Management and the agreed Admin Course Management UI are complete. Item 8 implementation is now in place; complete its focused verification before moving to item 9.
 
-8. **Course Discovery Search and Pagination Refinement — Planned**
+8. **Course Discovery Search and Pagination Refinement — Implementation completed; verification pending**
    - **Backend — Controller:** Add an optional `search` query parameter to `GET /courses` in `backend/src/courses/courses.controller.ts` and pass it to the existing `CoursesService.findAll()` method. Keep the existing endpoint and other query parameters; do not add a separate search endpoint.
    - **Backend — Service:** Extend the existing `findAll()` method in `backend/src/courses/courses.service.ts` to search course `title`, `description`, and `level`. Trim the search input, escape regular-expression special characters, and use case-insensitive matching. Combine the text-search conditions with the existing category, level, and status filters rather than replacing them.
    - **Backend — query behavior:** Apply the existing role-based visibility rules together with the search conditions: Admin can see all statuses unless a status is requested; Instructor can see only their own courses; Student can see published courses only. Keep sorting by title and apply `skip`/`limit` after all filters so search is performed across the full matching set before pagination.
@@ -320,7 +321,8 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
    - **Frontend — typing behavior:** Add a modest debounce (approximately 400–500 ms) to avoid sending a request for every keystroke, while keeping the URL and input state synchronized and avoiding stale results being shown as if they matched a newer query.
    - **Frontend — scope:** Preserve the existing course discovery layout and course-card design. Do not add advanced search infrastructure, a new search module, or unrelated discovery features.
    - **End-to-end manual verification:** Test a matching course that is not on the first page, search with category and/or level, clearing search, empty results, next/previous page navigation, changing filters while on a later page, direct URL loading, and consistent results when moving between pages.
-   - **Completion criteria:** Backend and frontend changes are integrated; Postman and browser checks above pass; relevant build/lint checks pass; this item is marked complete here before moving to item 9.
+   - **Implementation review:** The controller passes the optional `search` query to the service; the service trims and escapes the term, performs case-insensitive matching across title/description/level, combines it with category/level/status and role visibility, then paginates the matching set. The API type, React Query key, discovery-page request, next-page key, debounce, URL synchronization, and page reset behavior are implemented.
+   - **Verification still required:** Confirm the item-specific Postman cases, browser scenarios above, and fresh backend/frontend build plus frontend lint after these changes. Once all pass, change this item to Completed and proceed to item 9.
 
 9. **Payment flow verification**
    - Verify the backend payment lifecycle as far as the available Paymob test environment allows: create payment, receive checkout URL, process callback, validate HMAC and amount/currency, mark payment successful, and grant enrollment.
