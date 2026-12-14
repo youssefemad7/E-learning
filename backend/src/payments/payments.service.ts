@@ -132,19 +132,18 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     });
     await payment.save();
 
-    const { orderId, checkoutUrl } =
-      await this.paymobService.createIntention({
-        paymentId: payment._id.toString(),
-        amount: payment.amount,
-        currency: payment.currency,
-        courseTitle: course.title,
-        billingData: {
-          firstName: createPaymentDto.firstName,
-          lastName: createPaymentDto.lastName,
-          email: user.email,
-          phoneNumber: createPaymentDto.phoneNumber,
-        },
-      });
+    const { orderId, checkoutUrl } = await this.paymobService.createIntention({
+      paymentId: payment._id.toString(),
+      amount: payment.amount,
+      currency: payment.currency,
+      courseTitle: course.title,
+      billingData: {
+        firstName: createPaymentDto.firstName,
+        lastName: createPaymentDto.lastName,
+        email: user.email,
+        phoneNumber: createPaymentDto.phoneNumber,
+      },
+    });
 
     payment.providerOrderId = orderId;
     await payment.save();

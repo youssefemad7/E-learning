@@ -150,7 +150,7 @@ export class PaymobService {
             items: [
               {
                 name: input.courseTitle,
-                amount: amountInPiastres,
+                amount_cents: amountInPiastres,
                 description: `Payment for course: ${input.courseTitle}`,
                 quantity: 1,
               },
