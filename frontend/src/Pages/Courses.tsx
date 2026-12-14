@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
@@ -86,31 +86,42 @@ export default function Courses() {
     [categoryTree],
   );
 
-  const updateParams = (updates: Record<string, string>) => {
-    const next = new URLSearchParams(searchParams);
+  const updateParams = useCallback(
+    (updates: Record<string, string>) => {
+      const next = new URLSearchParams(searchParams);
 
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value) next.set(key, value);
-      else next.delete(key);
-    });
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      });
 
-    // Changing search or filters always starts from page 1.
-    if ("q" in updates || "category" in updates || "level" in updates) {
-      next.delete("page");
-    }
+      // Changing search or filters always starts from page 1.
+      if ("q" in updates || "category" in updates || "level" in updates) {
+        next.delete("page");
+      }
 
-    setSearchParams(next, { replace: true });
-  };
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
 
+  // Keep the input synchronized with URL changes (e.g. browser Back/Forward).
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
+  // Debounce text search before updating the URL and fetching courses.
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      if (searchInput !== search) {
-        updateParams({ q: searchInput });
+      const normalizedInput = searchInput.trim();
+
+      if (normalizedInput !== search.trim()) {
+        updateParams({ q: normalizedInput });
       }
     }, 500);
 
     return () => clearTimeout(timeoutId);
-  }, [searchInput, search]);
+  }, [searchInput, search, updateParams]);
 
   const clearFilters = () => {
     setSearchParams({}, { replace: true });
