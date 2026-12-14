@@ -132,7 +132,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     });
     await payment.save();
 
-    const { intentionId, orderId, checkoutUrl } =
+    const { orderId, checkoutUrl } =
       await this.paymobService.createIntention({
         paymentId: payment._id.toString(),
         amount: payment.amount,
@@ -146,7 +146,6 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
         },
       });
 
-    payment.intentionId = intentionId;
     payment.providerOrderId = orderId;
     await payment.save();
 
