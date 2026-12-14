@@ -51,6 +51,7 @@ export interface GetCoursesParams {
   category?: string;
   level?: CourseLevel;
   status?: CourseStatus;
+  search?: string;
 }
 export type UpdateCoursePayload = Partial<CreateCoursePayload>;
 

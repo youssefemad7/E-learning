@@ -42,6 +42,7 @@ export class CoursesController {
     @Query('category') category: string,
     @Query('level') level: string,
     @Query('status') status: string,
+    @Query('search') search: string,
     @Req() req: { user: { userId: string; role: UserRole } },
   ) {
     return this.coursesService.findAll(
@@ -50,6 +51,7 @@ export class CoursesController {
       category,
       level,
       status,
+      search,
       req.user,
     );
   }

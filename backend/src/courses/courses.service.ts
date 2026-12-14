@@ -140,15 +140,18 @@ export class CoursesService {
   // - Students/Public: return PUBLISHED courses only.
   // - Instructors: return their own courses.
   // - Admin: can retrieve all courses.
+
   async findAll(
     pageNumber: number,
     coursePerPage: number,
     category: string,
     level: string,
     status: string,
+    search: string,
     user: { userId: string; role: UserRole },
   ): Promise<any> {
     const filters: any = {};
+
     if (pageNumber < 1) {
       throw new BadRequestException('Page number must be at least 1');
     }
@@ -158,19 +161,40 @@ export class CoursesService {
         'Courses per page must be between 1 and 50',
       );
     }
-    // 1. Add optional filters
+
+    // 1. Add optional category filter
     if (category) {
       const categoryIds = await this.getCategoryAndDescendantIds(category);
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       filters.category = { $in: categoryIds };
     }
 
+    // 2. Add optional level filter
     if (level) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       filters.level = level;
     }
 
-    // 2. Apply role-based filtering
+    // 3. Add optional text search
+    const normalizedSearch = search?.trim();
+
+    if (normalizedSearch) {
+      const escapedSearch = normalizedSearch.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        '\\$&',
+      );
+
+      const searchRegex = new RegExp(escapedSearch, 'i');
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      filters.$or = [
+        { title: searchRegex },
+        { description: searchRegex },
+        { level: searchRegex },
+      ];
+    }
+
+    // 4. Apply role-based filtering
     if (user.role === UserRole.ADMIN) {
       if (status) {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -191,7 +215,7 @@ export class CoursesService {
       throw new ForbiddenException('You are not allowed to view courses');
     }
 
-    // 3. Pagination and sorting
+    // 5. Apply sorting and pagination after all filters
     return (
       this.courseModel
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument

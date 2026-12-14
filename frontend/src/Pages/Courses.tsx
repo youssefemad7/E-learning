@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../Component/layout/Navbar";
@@ -31,6 +31,7 @@ export default function Courses() {
   const search = searchParams.get("q") ?? "";
   const category = searchParams.get("category") ?? "";
   const level = searchParams.get("level") ?? "";
+  const [searchInput, setSearchInput] = useState(search);
 
   const requestedPage = Number(searchParams.get("page") ?? "1");
 
@@ -46,6 +47,7 @@ export default function Courses() {
           level: level as "beginner" | "intermediate" | "advanced",
         }
       : {}),
+    search: search.trim() || undefined,
   };
 
   // Fetch courses for the current page.
@@ -59,7 +61,14 @@ export default function Courses() {
   // Fetch the next page only when the current page is full.
   // This tells us whether another page actually exists.
   const nextPageQuery = useQuery({
-    queryKey: ["courses", "next-page-check", currentPage, category, level],
+    queryKey: [
+      "courses",
+      "next-page-check",
+      currentPage,
+      category,
+      level,
+      search,
+    ],
     queryFn: () =>
       findAllCoursesApi({
         ...courseParams,
@@ -77,19 +86,6 @@ export default function Courses() {
     [categoryTree],
   );
 
-  // Search is performed on the courses in the current page only.
-  const visibleCourses = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    if (!query) return courses;
-
-    return courses.filter((course) =>
-      [course.title, course.description, course.level].some((value) =>
-        value?.toLowerCase().includes(query),
-      ),
-    );
-  }, [courses, search]);
-
   const updateParams = (updates: Record<string, string>) => {
     const next = new URLSearchParams(searchParams);
 
@@ -105,6 +101,16 @@ export default function Courses() {
 
     setSearchParams(next, { replace: true });
   };
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (searchInput !== search) {
+        updateParams({ q: searchInput });
+      }
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchInput, search]);
 
   const clearFilters = () => {
     setSearchParams({}, { replace: true });
@@ -135,9 +141,9 @@ export default function Courses() {
               <input
                 id="course-search"
                 type="search"
-                value={search}
-                onChange={(event) => updateParams({ q: event.target.value })}
-                placeholder="Search courses on this page..."
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search courses..."
                 className="w-full rounded-xl bg-white text-gray-900 px-5 py-4 outline-none focus:ring-4 focus:ring-white/30"
               />
             </div>
@@ -153,7 +159,7 @@ export default function Courses() {
                 </h2>
 
                 <p className="mt-1 text-muted-foreground">
-                  Showing {visibleCourses.length} courses on this page
+                  Showing {courses.length} courses on this page
                 </p>
               </div>
 
@@ -216,7 +222,7 @@ export default function Courses() {
               </div>
             )}
 
-            {!isPending && !isError && visibleCourses.length === 0 && (
+            {!isPending && !isError && courses.length === 0 && (
               <div className="rounded-2xl border border-dashed border-border p-12 text-center">
                 <h3 className="text-lg font-semibold">No courses found</h3>
 
@@ -237,7 +243,7 @@ export default function Courses() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {!isPending &&
                 !isError &&
-                visibleCourses.map((course) => (
+                courses.map((course) => (
                   <Link
                     key={course._id}
                     to={`/courses/${course.slug}`}

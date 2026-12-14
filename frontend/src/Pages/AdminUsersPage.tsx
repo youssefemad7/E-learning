@@ -45,10 +45,7 @@ export default function AdminUsersPage() {
     isError,
     refetch,
     isFetching,
-  } = useUsers(
-    search,
-    roleFilter === "admin" ? undefined : roleFilter || undefined,
-  );
+  } = useUsers(search, roleFilter || undefined);
 
   const { create, isPending: isCreating } = useCreateUser();
 
