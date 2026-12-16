@@ -144,7 +144,15 @@ These decisions are intentional and should be preserved during future developmen
     npm install
     npm run start:dev
 
-Create a .env file in the backend directory and provide the variables listed in Environment Variables.
+Copy the example environment file, then replace every placeholder with your own values:
+
+    cp .env.example .env
+
+On Windows PowerShell:
+
+    Copy-Item .env.example .env
+
+Set the required MongoDB, JWT, frontend-origin, and Paymob values in `.env`. Paymob credentials are only needed when testing paid-course checkout.
 
 ### 3. Configure and run the frontend
 
@@ -154,30 +162,50 @@ Open a second terminal:
     npm install
     npm run dev
 
-Create a .env file in the frontend directory and set VITE_API_URL to the backend API base URL. Vite will print the local development URL in the terminal.
+Copy the frontend example file and configure the backend API URL:
+
+    cp .env.example .env
+
+On Windows PowerShell:
+
+    Copy-Item .env.example .env
+
+Set `VITE_API_URL` to your backend API base URL (for example, `http://localhost:3000`). Vite will print the local development URL in the terminal.
 
 ## Environment Variables
+
+The repository includes safe templates that list the variables expected by the current code:
+
+- Backend template: [`backend/.env.example`](backend/.env.example)
+- Frontend template: [`frontend/.env.example`](frontend/.env.example)
+
+Copy each template to a local `.env` file in the same directory and replace the placeholders. Never commit local `.env` files or real credentials.
 
 ### Backend — backend/.env
 
 | Variable | Purpose |
 | --- | --- |
-| PORT | Port used by the NestJS server |
-| MONGO_URI | MongoDB connection string |
-| FRONTEND_URL | Frontend origin allowed by CORS |
-| JWT_SECRET | Secret used to sign access tokens |
-| JWT_EXPIRES_IN | Access-token lifetime (for example, 15m) |
-| JWT_REFRESH_SECRET | Separate secret used to sign refresh tokens |
-| JWT_REFRESH_EXPIRES_IN | Refresh-token lifetime (for example, 7d) |
-| Paymob configuration | Test credentials and callback/HMAC configuration required by the payment service |
+| `PORT` | Port used by the NestJS server |
+| `MONGO_URI` | MongoDB connection string |
+| `FRONTEND_URL` | Exact frontend origin allowed by CORS |
+| `JWT_SECRET` | Secret used to sign access tokens |
+| `JWT_EXPIRES_IN` | Access-token lifetime (for example, `15m`) |
+| `JWT_REFRESH_SECRET` | Separate secret used to sign refresh tokens |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh-token lifetime (for example, `7d`) |
+| `PAYMOB_API_KEY` | Paymob API key for the Legacy Accept API |
+| `PAYMOB_INTEGRATION_ID` | Numeric Paymob payment integration ID |
+| `PAYMOB_IFRAME_ID` | Numeric Paymob IFrame ID |
+| `PAYMOB_HMAC_SECRET` | Secret used to verify Paymob callback signatures |
 
-Use strong, private secrets in local and production environments. Do not commit either .env file or real credentials to the repository. Check the backend configuration and payment service for the exact Paymob variable names required by the current implementation.
+Use separate, strong, randomly generated values for `JWT_SECRET` and `JWT_REFRESH_SECRET`. Paymob values are needed only to exercise the paid-checkout integration.
 
 ### Frontend — frontend/.env
 
 | Variable | Purpose |
 | --- | --- |
-| VITE_API_URL | Backend API base URL |
+| `VITE_API_URL` | Backend API base URL, including protocol and port (for example, `http://localhost:3000`) |
+
+**Important:** Vite exposes variables prefixed with `VITE_` to client-side code. Never put secrets, database credentials, JWT signing secrets, or Paymob private credentials in frontend environment variables.
 
 ## Backend API Overview
 
