@@ -64,9 +64,17 @@ export class UsersService {
 
     const term = search?.trim();
     if (term) {
+      if (term.length > 100) {
+        throw new BadRequestException(
+          'Search term must be 100 characters or fewer',
+        );
+      }
+
+      const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
       filter.$or = [
-        { name: { $regex: term, $options: 'i' } },
-        { email: { $regex: term, $options: 'i' } },
+        { name: { $regex: escapedTerm, $options: 'i' } },
+        { email: { $regex: escapedTerm, $options: 'i' } },
       ];
     }
 
