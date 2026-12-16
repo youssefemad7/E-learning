@@ -382,6 +382,183 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
     - **Final build verification — Passed:** Backend `npm run build` completed without errors. Frontend `npm run build` completed successfully (`tsc -b` and `vite build`); the only reported issue was the non-blocking chunk-size warning above.
     - Record known limitations honestly; completion of this learning MVP does not imply production readiness.
 
+### Phase 5 — Infrastructure, Performance, Deployment, and CI/CD
+
+**Status:** Planned — the existing MVP remains the completed baseline. This phase adds infrastructure and deployment capabilities without reopening completed application features unless a real integration requirement is discovered.
+
+**Goal:** Learn and apply Docker, Redis, AWS, and GitHub Actions on the existing E-learning project. The user is learning these technologies during implementation; each item must begin with a conceptual explanation and guided practice before project changes are made. Do not assume prior Docker, Redis, or AWS knowledge.
+
+**Learning and implementation workflow**
+- Explain the problem each technology solves and its core concepts before using it.
+- Introduce only the concepts and commands needed for the current task; use official documentation and focused videos/tutorials as supplementary references rather than requiring a complete course before implementation.
+- Apply each concept to this repository in small, reviewable steps. Explain every important file, configuration, command, and trade-off.
+- The user should implement meaningful parts locally and receive review and debugging guidance. Do not simply deliver unexplained files or large code changes.
+- Verify each item before moving to the next, and update this roadmap when its acceptance criteria are met.
+- Continue working on `main` only, consistent with the repository workflow.
+- Review AWS pricing and configure budget alerts before creating resources that may incur charges. Avoid leaving unused paid resources running.
+
+#### 5.1 Docker and containerization — Planned
+
+**Learning topics**
+- Containers vs. virtual machines; images vs. containers.
+- Dockerfiles, build context, layers, image tags, ports, volumes, networks, and environment variables.
+- Multi-stage builds and production images.
+- Docker Compose and the container lifecycle.
+- Logs, troubleshooting, and basic image hygiene.
+
+**Implementation tasks**
+- Inspect the existing frontend/backend package scripts, build outputs, runtime requirements, ports, and environment-variable usage before writing Docker configuration.
+- Add a production-appropriate Dockerfile for the NestJS backend.
+- Add a production-appropriate Dockerfile for the React/Vite frontend. Decide whether to serve the built static assets through a lightweight web server container.
+- Use multi-stage builds where appropriate and add root/backend/frontend `.dockerignore` rules as justified by the final build contexts.
+- Add a root `compose.yaml` to orchestrate the frontend and backend locally, with clear ports, environment configuration, and a shared network.
+- Keep secrets out of images and source control. Document how local environment files are supplied at runtime.
+- Keep MongoDB Atlas as the current database by default. Do not migrate the database into a container just to use Docker; a local MongoDB container may be an optional isolated learning exercise.
+- Document common commands for building, starting, stopping, inspecting, and viewing logs.
+
+**Acceptance criteria**
+- The frontend and backend can be built and started using Docker Compose on a clean machine with Docker installed.
+- The application can reach the existing MongoDB Atlas database using runtime configuration.
+- No real credentials are baked into images or committed.
+- Startup, shutdown, logs, and basic troubleshooting are understood and documented.
+
+#### 5.2 Redis and caching — Planned
+
+**Learning topics**
+- Redis as an in-memory data store; keys, values, data structures, TTL, and cache-aside.
+- Cache keys, cache misses/hits, expiration, invalidation, and stale-data risks.
+- Connection management, failure handling, and the difference between cache data and the source of truth.
+
+**Implementation tasks**
+- Run Redis locally as a Docker Compose service and configure the NestJS backend to connect through environment variables.
+- Integrate Redis with NestJS using a maintainable provider/module approach.
+- Identify suitable read-heavy data before caching. Initial candidates are category data and published-course discovery results.
+- Design cache keys to include every relevant query dimension, including pagination, search, category, level, and any visibility/status dimension that affects the response.
+- Set reasonable TTL values and document why they differ by data type.
+- Invalidate or refresh affected cache entries when categories or courses are created, edited, deleted, published, rejected, or unpublished, as applicable to the actual cached queries.
+- Handle Redis connection failures gracefully so a cache outage does not unnecessarily make core database-backed functionality unavailable.
+- Verify cache hits, misses, expiration, invalidation, and behavior when Redis is stopped.
+- Consider Redis-backed rate limiting only after the caching implementation is understood and verified; it is a secondary optional task, not a prerequisite for completing caching.
+
+**Acceptance criteria**
+- At least one meaningful read path uses Redis caching.
+- Cache keys correctly distinguish different filters and pages.
+- Relevant mutations do not leave incorrect stale results.
+- TTL and Redis-outage behavior are tested and documented.
+- MongoDB remains the source of truth.
+
+#### 5.3 Testing and quality checks — Planned
+
+**Goal:** Establish repeatable checks for the existing application and the new infrastructure integrations before deployment.
+
+**Implementation tasks**
+- Review the current backend and frontend scripts and decide which automated checks are practical without expanding test scope unnecessarily.
+- Add focused automated tests for high-value behavior where appropriate, including Redis cache key behavior, cache invalidation, and critical service logic.
+- Re-run backend build and frontend type-check/build/lint.
+- Perform API regression checks for authentication, authorization, course discovery, enrollment, progress, and payment boundaries.
+- Perform browser/manual regression checks for student, instructor, and admin journeys.
+- Test the Docker Compose startup and application connectivity.
+- Test Redis hit/miss, expiry, invalidation, and failure scenarios.
+- Maintain a concise regression checklist and record any known external Paymob limitation honestly.
+
+**Acceptance criteria**
+- Agreed checks run successfully and repeatably.
+- Critical existing user journeys still work after infrastructure changes.
+- New Redis and Docker behavior has been verified.
+- Deferred tests are documented rather than represented as completed.
+
+#### 5.4 CI foundation with GitHub Actions — Planned
+
+**Implementation tasks**
+- Learn workflow files, triggers, jobs, steps, runners, actions, artifacts, and secrets.
+- Add a GitHub Actions workflow for pushes to `main` and, where useful, pull requests.
+- Install dependencies reproducibly using the repository lockfiles.
+- Run backend checks/build and frontend lint/type-check/build using the scripts actually available in each package.
+- Add the focused automated tests introduced in item 5.3 to CI.
+- Review workflow logs and intentionally test a failing check so the user understands how CI reports failures.
+- Keep deployment out of this initial workflow; first make CI reliable.
+
+**Acceptance criteria**
+- A push to `main` triggers the configured checks.
+- Workflow failures are visible and actionable.
+- A successful workflow demonstrates that the checked code passes the agreed automated quality gates.
+
+#### 5.5 AWS fundamentals and deployment architecture — Planned
+
+**Learning topics**
+- AWS accounts, Regions, IAM users/roles/policies, least privilege, networking, and Security Groups.
+- Container registries and runtime services.
+- Secrets/configuration management, logs, HTTPS, domains, and cost awareness.
+
+**Architecture to evaluate (not a final commitment until pricing and requirements are reviewed)**
+- Backend container image stored in Amazon Elastic Container Registry (ECR).
+- Backend container runtime evaluated between Amazon ECS with AWS Fargate and simpler suitable alternatives based on cost, learning value, and operational needs.
+- Frontend deployed as static built assets with an appropriate hosting/CDN option, or as a container if there is a concrete reason.
+- MongoDB remains on MongoDB Atlas unless a separate, justified database migration decision is made.
+- Redis hosting choice is evaluated separately based on cost, availability, and operational complexity.
+- CloudWatch may be used for basic AWS logs and diagnostics; a separate Prometheus/Grafana monitoring stack is not in this phase.
+
+**Implementation tasks**
+- Review current AWS pricing and free-tier/credit eligibility at the time of implementation; do not assume a service is free.
+- Set a budget and billing alerts before provisioning billable resources.
+- Choose a Region and a minimal architecture suitable for a learning/demo project.
+- Configure IAM permissions using least privilege. Prefer GitHub Actions OIDC role assumption for CI/CD when supported and appropriate, rather than long-lived AWS access keys.
+- Configure required networking and access controls.
+- Create ECR repositories and the selected runtime/hosting resources.
+- Decide how application secrets and runtime configuration will be stored securely.
+- Document resource ownership, expected cost drivers, and cleanup steps to avoid ongoing charges.
+
+**Acceptance criteria**
+- The user can explain the selected AWS architecture and its main cost/security trade-offs.
+- Required AWS resources and permissions are configured with least privilege.
+- A documented cleanup path exists for resources that are no longer needed.
+
+#### 5.6 First manual deployment — Planned
+
+**Implementation tasks**
+- Build production Docker images and push the backend image to ECR.
+- Deploy the backend using the selected AWS runtime.
+- Deploy the frontend using the selected hosting approach.
+- Configure runtime environment variables and secrets securely; never place backend secrets in frontend `VITE_*` variables.
+- Connect the deployed backend to MongoDB Atlas and the selected Redis service.
+- Configure frontend API base URL, CORS, cookie behavior, and HTTPS. Recheck cross-site cookie attributes and credentialed requests because authentication uses an HTTP-only refresh-token cookie.
+- Configure a domain if one is chosen; verify TLS/HTTPS.
+- Inspect logs and test the public application in a real browser.
+- Verify login/session refresh/logout, course discovery, enrollment, lesson access, progress, and admin/instructor workflows.
+- Test payment only to the extent supported by the external Paymob Test Mode account. Do not claim successful hosted payment, callback, or enrollment verification until demonstrated end to end.
+
+**Acceptance criteria**
+- The application is reachable through a public URL over HTTPS.
+- Frontend and backend communicate correctly in the hosted environment.
+- Database and Redis connectivity work.
+- Critical role-based journeys pass the deployment smoke checklist.
+- Known Paymob provider limitations remain clearly documented.
+
+#### 5.7 Continuous Deployment (CD) — Planned
+
+**Implementation tasks**
+- Extend the proven CI workflow only after a successful manual deployment.
+- Configure GitHub Actions authentication to AWS, preferably through OIDC and a narrowly scoped IAM role.
+- Automate production image builds and publishing to ECR.
+- Trigger deployment only after the required CI checks pass.
+- Use clear image tags and deployment logs so a release can be traced to a Git commit.
+- Verify the deployed version after each release and document a practical rollback/recovery approach.
+- Keep secrets out of workflow logs and repository files.
+
+**Acceptance criteria**
+- A qualifying update to `main` passes CI before deployment.
+- The workflow publishes and deploys the intended version.
+- The deployment result can be traced to its source commit.
+- Failure handling and a rollback/recovery procedure are understood and documented.
+
+**Phase 5 completion criteria:** Docker-based local execution, verified Redis caching, repeatable quality checks, a cost-aware AWS deployment, and a working GitHub Actions CI/CD pipeline are complete and documented.
+
+**Explicit exclusions for this phase**
+- Kubernetes.
+- Kafka and RabbitMQ.
+- A separate Prometheus/Grafana monitoring stack.
+- Unrelated product features or a database migration without a demonstrated need.
+
 ### Optional features — only after the core MVP is stable
 
 - Student profile and account settings.
