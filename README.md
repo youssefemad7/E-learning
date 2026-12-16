@@ -230,8 +230,9 @@ Protected operations enforce authentication, roles, and resource ownership. Exac
 - Manual Postman API testing for Authentication, Users, Categories, Courses, Lessons, Enrollments, Payments, and Learning Progress.
 - Authentication checks included registration, login, protected requests, refresh, logout, and refresh rejection after logout.
 - API checks covered successful responses, validation failures, authorization, ownership, invalid identifiers, and not-found cases where applicable.
-- Frontend production build and TypeScript verification (`npm run build`).
-- Frontend lint verification (`npm run lint`).
+- Backend production build (`npm run build`) completed successfully with no errors during final release-readiness checks.
+- Frontend TypeScript verification and production build (`npm run build`) completed successfully. Vite emitted a non-blocking warning that a minified JavaScript chunk exceeds 500 kB; the build still completed successfully.
+- Frontend lint verification (`npm run lint`) was completed during the earlier verification phase.
 
 ### Deferred / Not yet completed
 
@@ -246,7 +247,7 @@ Manual Postman testing is useful API verification, but it does not automatically
 
 ## Development Roadmap
 
-The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 items 6–8 are complete. Phase 3 items 6–9 are closed for the agreed MVP coding scope. Paymob's external Test Mode checkout remains an explicitly documented provider dependency, not a pending coding task. Phase 4 items 10 (Browser Testing and Role-based User Journeys) and 11 (Backend Regression and Final Quality Checks) have been completed and confirmed by the user. Item 12 (Documentation and Release Readiness) is now the remaining task.
+The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 items 6–8 are complete. Phase 3 items 6–9 are closed for the agreed MVP coding scope. Paymob's external Test Mode checkout remains an explicitly documented provider dependency, not a pending coding task. Phase 4 items 10 (Browser Testing and Role-based User Journeys), 11 (Backend Regression and Final Quality Checks), and 12 (Documentation and Release Readiness) have been completed and confirmed by the user. Final backend and frontend production builds passed; the frontend build reports a non-blocking large-chunk warning.
 
 > **Working rules**
 > - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
@@ -373,11 +374,12 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
     - Re-run frontend build and lint after the final frontend changes.
     - Automated unit and E2E tests remain deferred unless the final review identifies a critical flow that justifies adding them.
 
-12. **Documentation and release readiness — In progress**
+12. **Documentation and release readiness — Completed**
     - **Documentation and environment setup — Completed:** Added `backend/.env.example` and `frontend/.env.example`, documented every variable used by the current code, and added setup instructions for copying each template to a local `.env`. No real credentials are included.
     - **Remote security review — Reviewed:** Checked the authentication/session flow, role guards, admin user operations, course access rules, payment ownership, and Paymob callback verification. Admin user search now escapes regular-expression characters and both user/course search inputs are limited to 100 characters.
     - **Repository hygiene — Reviewed:** Added a root `.gitignore` for environment files and generated artifacts. The current `main` tree contains only the two intended `.env.example` files among environment-file paths; no obvious secret/credential-named files are tracked. The repository still has older non-main branches and `main` branch protection is disabled; no branches were deleted or settings changed.
-    - **Local Git review — Pending:** The final local `git status`, `git diff`, and `git diff --cached` review must be completed from the user's working copy because uncommitted local changes are not visible through GitHub.
+    - **Local Git review — Passed:** The user confirmed `git status` reports a clean working tree on `main`, up to date with `origin/main`; both `git diff` and `git diff --cached` returned no output. After both production builds, `git status` remained clean, confirming generated build output did not introduce tracked or untracked changes.
+    - **Final build verification — Passed:** Backend `npm run build` completed without errors. Frontend `npm run build` completed successfully (`tsc -b` and `vite build`); the only reported issue was the non-blocking chunk-size warning above.
     - Record known limitations honestly; completion of this learning MVP does not imply production readiness.
 
 ### Optional features — only after the core MVP is stable
