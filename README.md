@@ -209,20 +209,20 @@ Protected operations enforce authentication, roles, and resource ownership. Exac
 
 - Systematic browser testing of the integrated screens, responsive layouts, and route protection.
 - Full browser-based user journeys across student, instructor, and administrator roles.
-- A successful end-to-end Paymob checkout and real provider callback verification. The frontend redirects to the hosted checkout URL returned by the backend, but the external provider flow still needs a successful test. A backend-controlled mock payment adapter may be added if the provider remains unavailable.
+- End-to-end Paymob Test Mode checkout and real provider callback verification remain externally blocked. The application creates the payment/order/payment key and redirects to the hosted checkout URL, but the hosted form currently remains stuck on a loading spinner and has shown a wallet-details validation message. The user has been advised to contact Paymob to confirm/enable a compatible card Test Integration and IFrame. This is an external provider/account dependency, not a remaining coding task. Do not claim successful payment, callback, or enrollment verification. A backend-controlled mock payment adapter is not currently in scope.
 - Feature-level automated backend unit tests (.spec.ts) and backend E2E tests (.e2e-spec.ts) remain deferred.
 
 ### Known items to recheck
 
 - A Categories circular-parent Postman scenario returned a 404 where rejection of the circular relationship was expected; verify the exact test data and behavior during final backend regression.
 - The Courses invalid-category-ID Postman scenario was not conclusively verified.
-- Paymob checkout attempts returned a provider/API error during manual testing, leaving temporary pending payment records that subsequently expired. Do not treat this as a verified successful gateway flow.
+- Paymob's hosted checkout currently opens but does not render the Submit button; it remains on a loading spinner. A wallet-related validation message (`All wallet detail fields are mandatory`) was also observed while testing card details. The available Test Mode integrations are 5237480 (UIG), 5237475 (PAYPAL), and 5237463 (VPC); a compatible Card Test Integration/IFrame has not been confirmed by Paymob. Treat this as an external provider configuration issue pending Paymob support. Do not treat the gateway payment, callback, or enrollment as successfully verified.
 
 Manual Postman testing is useful API verification, but it does not automatically cover browser behavior, all integration combinations, or regressions after future code changes.
 
 ## Development Roadmap
 
-The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 items 6–8 are complete. The next task is item 9: Payment Flow Verification. Broader browser journeys, regression, and release-readiness checks remain in Phase 4.
+The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 items 6–8 are complete. Phase 3 items 6–9 are closed for the agreed MVP coding scope. Paymob's external Test Mode checkout remains an explicitly documented provider dependency, not a pending coding task. The next work is Phase 4: browser journeys, regression, and release-readiness checks.
 
 > **Working rules**
 > - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
@@ -285,7 +285,7 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
 
 ### Phase 3 — Admin Management and Course Discovery
 
-**Goal:** Complete Admin Management, verify server-side course discovery search and pagination, then verify the payment flow.
+**Goal:** Complete Admin Management and server-side course discovery, and implement the demonstrative payment integration boundary.
 
 6. **Admin Users Management — Backend and Frontend — Completed**
    - Added admin-only `GET /user` with optional name/email search and role filtering (student, instructor, admin).
@@ -305,7 +305,7 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
    - **Scope decision:** this was a frontend-only implementation. Existing backend services, controllers, permissions, and behavior were intentionally left unchanged. Admin create/edit/delete controls were not added to this page; the page focuses on listing, reviewing, and moderating course publication status.
    - Verified the updated UI locally and pushed the changes to the `main` branch.
 
-**Phase 3 items 6–8 exit status:** Admin Users Management, the agreed Admin Course Management UI, and Course Discovery Search and Pagination Refinement are complete. Proceed to item 9: Payment Flow Verification.
+**Phase 3 items 6–8 exit status:** Admin Users Management, the agreed Admin Course Management UI, and Course Discovery Search and Pagination Refinement are complete.
 
 8. **Course Discovery Search and Pagination Refinement — Completed**
    - **Backend — Controller:** Add an optional `search` query parameter to `GET /courses` in `backend/src/courses/courses.controller.ts` and pass it to the existing `CoursesService.findAll()` method. Keep the existing endpoint and other query parameters; do not add a separate search endpoint.
@@ -323,11 +323,16 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
    - **Implementation review:** The controller passes the optional `search` query to the service; the service trims and escapes the term, performs case-insensitive matching across title/description/level, combines it with category/level/status and role visibility, then paginates the matching set. The API type, React Query key, discovery-page request, next-page key, debounce, URL synchronization, and page reset behavior are implemented.
    - **Verification:** The user confirmed that the item-specific checks and relevant build/lint runs completed successfully without errors. Item 8 is closed; proceed to item 9.
 
-9. **Payment flow verification**
-   - Verify the backend payment lifecycle as far as the available Paymob test environment allows: create payment, receive checkout URL, process callback, validate HMAC and amount/currency, mark payment successful, and grant enrollment.
-   - Recheck failed, expired, repeated, and late callbacks, idempotency, and duplicate-enrollment protection.
-   - If Paymob remains unavailable, consider a backend-controlled mock provider for local verification. The mock must exercise the same trusted server-side payment state transition; never accept a client-side success flag.
-   - Keep this as a demonstrative integration, not a production payment launch.
+9. **Payment integration implementation — Coding scope closed; external provider verification deferred**
+   - Implemented the backend Paymob integration boundary: create a local payment, authenticate with Paymob's Legacy Accept API, create an order, generate a payment key, and return the hosted IFrame checkout URL.
+   - Store the Paymob order ID for callback lookup. The backend retains trusted callback processing, HMAC verification, amount/currency checks, payment status handling, expiration, idempotency, and enrollment-after-verified-success logic.
+   - Frontend checkout redirects to the hosted Paymob URL and does not collect or store card details.
+   - The user confirmed that local payment creation, Paymob order creation, payment-key generation, and opening the hosted checkout page work. The hosted checkout form currently remains stuck on a loading spinner instead of displaying Submit, and Paymob displayed `All wallet detail fields are mandatory` during card testing.
+   - The available Test Mode integrations shown in the dashboard are 5237480 (UIG), 5237475 (PAYPAL), and 5237463 (VPC). A compatible Card Test Integration/IFrame has not been confirmed. The user should follow up with Paymob support to confirm/enable the correct card Test Integration and compatible IFrame.
+   - **Completion boundary:** Close this roadmap item for application-coding purposes. Do not claim end-to-end payment success: a successful card transaction, provider callback/HMAC verification, successful payment status transition, and enrollment grant have not yet been demonstrated. These remain external Paymob verification dependencies and may be revisited if Paymob resolves the account/IFrame configuration. Do not add a mock provider or further payment code changes unless explicitly agreed.
+   - This remains a demonstrative/test integration, not a production payment launch.
+
+**Phase 3 exit status:** Items 6–9 are closed for the agreed coding scope. External Paymob Test Mode checkout verification is documented as a provider dependency. Proceed to Phase 4.
 
 ### Phase 4 — Full Application Verification and Finalization
 
