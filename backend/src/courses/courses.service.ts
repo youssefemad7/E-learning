@@ -179,6 +179,12 @@ export class CoursesService {
     const normalizedSearch = search?.trim();
 
     if (normalizedSearch) {
+      if (normalizedSearch.length > 100) {
+        throw new BadRequestException(
+          'Search term must be 100 characters or fewer',
+        );
+      }
+
       const escapedSearch = normalizedSearch.replace(
         /[.*+?^${}()|[\]\\]/g,
         '\\$&',
