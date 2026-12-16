@@ -374,10 +374,10 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
     - Automated unit and E2E tests remain deferred unless the final review identifies a critical flow that justifies adding them.
 
 12. **Documentation and release readiness — In progress**
-    - Update this roadmap and implementation/testing status as each item is completed.
-    - Verify environment-variable documentation and example files without committing secrets.
-    - Review authorization, validation, error handling, and unintended data exposure.
-    - Review the final Git diff and branch/PR state before merging future work. Do not merge or rewrite branches without explicit approval.
+    - **Documentation and environment setup — Completed:** Added `backend/.env.example` and `frontend/.env.example`, documented every variable used by the current code, and added setup instructions for copying each template to a local `.env`. No real credentials are included.
+    - **Remote security review — Reviewed:** Checked the authentication/session flow, role guards, admin user operations, course access rules, payment ownership, and Paymob callback verification. Admin user search now escapes regular-expression characters and both user/course search inputs are limited to 100 characters.
+    - **Repository hygiene — Reviewed:** Added a root `.gitignore` for environment files and generated artifacts. The current `main` tree contains only the two intended `.env.example` files among environment-file paths; no obvious secret/credential-named files are tracked. The repository still has older non-main branches and `main` branch protection is disabled; no branches were deleted or settings changed.
+    - **Local Git review — Pending:** The final local `git status`, `git diff`, and `git diff --cached` review must be completed from the user's working copy because uncommitted local changes are not visible through GitHub.
     - Record known limitations honestly; completion of this learning MVP does not imply production readiness.
 
 ### Optional features — only after the core MVP is stable
