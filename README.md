@@ -207,22 +207,18 @@ Protected operations enforce authentication, roles, and resource ownership. Exac
 
 ### Deferred / Not yet completed
 
-- Systematic browser testing of the integrated screens, responsive layouts, and route protection.
-- Full browser-based user journeys across student, instructor, and administrator roles.
 - End-to-end Paymob Test Mode checkout and real provider callback verification remain externally blocked. The application creates the payment/order/payment key and redirects to the hosted checkout URL, but the hosted form currently remains stuck on a loading spinner and has shown a wallet-details validation message. The user has been advised to contact Paymob to confirm/enable a compatible card Test Integration and IFrame. This is an external provider/account dependency, not a remaining coding task. Do not claim successful payment, callback, or enrollment verification. A backend-controlled mock payment adapter is not currently in scope.
 - Feature-level automated backend unit tests (.spec.ts) and backend E2E tests (.e2e-spec.ts) remain deferred.
 
 ### Known items to recheck
 
-- A Categories circular-parent Postman scenario returned a 404 where rejection of the circular relationship was expected; verify the exact test data and behavior during final backend regression.
-- The Courses invalid-category-ID Postman scenario was not conclusively verified.
 - Paymob's hosted checkout currently opens but does not render the Submit button; it remains on a loading spinner. A wallet-related validation message (`All wallet detail fields are mandatory`) was also observed while testing card details. The available Test Mode integrations are 5237480 (UIG), 5237475 (PAYPAL), and 5237463 (VPC); a compatible Card Test Integration/IFrame has not been confirmed by Paymob. Treat this as an external provider configuration issue pending Paymob support. Do not treat the gateway payment, callback, or enrollment as successfully verified.
 
 Manual Postman testing is useful API verification, but it does not automatically cover browser behavior, all integration combinations, or regressions after future code changes.
 
 ## Development Roadmap
 
-The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 items 6–8 are complete. Phase 3 items 6–9 are closed for the agreed MVP coding scope. Paymob's external Test Mode checkout remains an explicitly documented provider dependency, not a pending coding task. The next work is Phase 4: browser journeys, regression, and release-readiness checks.
+The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin Overview, and Phase 3 items 6–8 are complete. Phase 3 items 6–9 are closed for the agreed MVP coding scope. Paymob's external Test Mode checkout remains an explicitly documented provider dependency, not a pending coding task. Phase 4 items 10 (Browser Testing and Role-based User Journeys) and 11 (Backend Regression and Final Quality Checks) have been completed and confirmed by the user. Item 12 (Documentation and Release Readiness) is now the remaining task.
 
 > **Working rules**
 > - Preserve the existing UI and make focused changes. Do not replace complete pages or redesign existing flows without reviewing the impact first.
@@ -336,20 +332,20 @@ The backend's main feature modules, Phase 1 frontend integration, Phase 2 Admin 
 
 ### Phase 4 — Full Application Verification and Finalization
 
-10. **Browser testing and role-based user journeys**
+10. **Browser testing and role-based user journeys — Completed**
     - Test complete student flows: register/login, browse/search/filter/paginate courses, view details, enroll in a free course, proceed through paid checkout as far as the test provider allows, view My Learning, open lessons, update progress, and view payment history.
     - Test instructor flows: create/edit a course, manage curriculum, submit for review, and verify review-state behavior.
     - Test admin flows: view overview, manage users, manage categories, review courses, and manage courses.
     - Verify protected routes, session restoration, token refresh, logout, navigation, responsive layouts, and direct URL access.
     - Check forms, validation messages, loading/error/empty states, and dead buttons/links.
 
-11. **Backend regression and final quality checks**
+11. **Backend regression and final quality checks — Completed**
     - Re-run relevant Postman regression cases after backend changes, including the two known category/course validation cases.
     - Run the backend build after backend changes.
     - Re-run frontend build and lint after the final frontend changes.
     - Automated unit and E2E tests remain deferred unless the final review identifies a critical flow that justifies adding them.
 
-12. **Documentation and release readiness**
+12. **Documentation and release readiness — In progress**
     - Update this roadmap and implementation/testing status as each item is completed.
     - Verify environment-variable documentation and example files without committing secrets.
     - Review authorization, validation, error handling, and unintended data exposure.
